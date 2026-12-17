@@ -429,6 +429,7 @@ header #btAvisosApp{margin-left:4px;cursor:pointer;font-size:16px;line-height:1;
 .pill-abc{display:inline-block;font-size:9px;font-weight:700;padding:1px 6px;border-radius:20px;color:#fff}
 .mode.sep.on{background:#002D72}
 .mode.dem.on{background:#7A4FA3}
+.mode.sep{display:none!important}#campos .dma-seg:not(.ds-seg){display:none}.ds-seg{position:sticky;top:0;z-index:5;overflow-x:auto}.ds-seg button{white-space:nowrap}
 .dmv-l,.dmv-c{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #EEF0F3;font-size:13px}.dmv-x{border:1px solid #F0C4BD;background:#fff;color:#C0341D;border-radius:8px;width:34px;height:34px;font-size:14px;cursor:pointer}.dmv-b{border:0;background:#7A4FA3;color:#fff;border-radius:8px;padding:9px 12px;font-weight:700;font-size:12.5px;cursor:pointer;white-space:nowrap}.dmv-ja{display:flex;gap:8px;align-items:center;font-size:13px;margin-top:10px;font-weight:600;color:#002D72}.dmv-ja input{width:auto;margin:0}.dmv-chip{display:inline-block;font-size:10.5px;font-weight:700;color:#5B3A85;background:#F1EAF8;border-radius:8px;padding:1px 6px;margin-right:4px}
 .mode.rel.on{background:#0B1B33}
 .badge{display:inline-block;background:#C0341D;color:#fff;font-size:10px;font-weight:700;padding:1px 7px;border-radius:20px;margin-left:6px}
@@ -570,13 +571,13 @@ button.go:disabled{background:var(--linha)}
   <div class="modes" id="modes">
     <div class="mode ent" data-m="ent"><span class="ic">⬇</span><span class="tt">Entrada</span><small>item que chega</small></div>
     <div class="mode sai on" data-m="sai"><span class="ic">⬆</span><span class="tt">Baixa / saída</span><small>item que sai</small></div>
-    <div class="mode sep" data-m="sep"><span class="ic">📤</span><span class="tt">Separação</span><small id="badgeSep">listas do painel</small></div>
-    <div class="mode dem" data-m="dem"><span class="ic">📋</span><span class="tt">Demandas</span><small id="badgeDem">status das obras</small></div>
+    <div class="mode dem" data-m="dem"><span class="ic">📋</span><span class="tt">Demandas e separação</span><small id="badgeDem">pedidos das obras</small></div>
     <div class="mode cx" data-m="cx"><span class="ic">🧰</span><span class="tt">Caixas</span><small id="badgeCx">checklist CH-12-020</small></div>
     <div class="mode man" data-m="man"><span class="ic">🔧</span><span class="tt">Manutenção</span><small id="badgeMan">fila e status</small></div>
     <div class="mode ret" data-m="ret"><span class="ic">↩</span><span class="tt">Retorno de obra</span><small>o que volta</small></div>
     <div class="mode conf" data-m="conf"><span class="ic">📋</span><span class="tt">Conferência</span><small id="badgeConf">estoque por local</small></div>
     <div class="mode rel" data-m="rel"><span class="ic">▤</span><span class="tt">Relatório</span><small>movimento da oficina</small></div>
+    <div class="mode sep" data-m="sep" style="display:none"><span class="ic">📤</span><span class="tt">Separação</span><small id="badgeSep">listas do painel</small></div>
   </div>
 
   <div id="app"><div class="loading">Carregando catálogo…</div></div>
@@ -2954,6 +2955,7 @@ function aplicarPerfilApp(){
   if(q){ if(USU_APP&&TOKEN_APP){ q.style.display="flex"; q.innerHTML='<span class="ini">'+esc(String(USU_APP.nome||"?").charAt(0).toUpperCase())+'</span><span>'+esc(String(USU_APP.nome||"").split(" ")[0])+'<br><small>'+esc(USU_APP.perfil||"")+'</small></span>'; } else q.style.display="none"; }
   var vis=0;
   document.querySelectorAll(".mode[data-m]").forEach(function(el){ if(!MODO_PERM[el.dataset.m]) return; var pd=podeModo(el.dataset.m); el.style.display=pd?"":"none"; if(pd) vis++; });
+  var cdm=document.querySelector(".mode.dem"); if(cdm&&(podeModo("dem")||podeModo("sep"))){ cdm.style.display=""; } 
   if(!podeModo(modo)){ var pri=Object.keys(MODO_PERM).filter(podeModo)[0]; if(pri) setModo(pri); }
 }
 function menuApp(){
@@ -3057,7 +3059,7 @@ function montarApp(){
   +'<div class="combo"><input id="busca" type="text" autocomplete="off" placeholder="Digite código, descrição ou TAG…"><div class="results" id="results"></div></div>'
   +'<div class="chip" id="chip"><div class="info"><div class="d" id="chipDesc"></div><div class="c" id="chipCod"></div><div class="saldo" id="chipSaldo"></div></div><button id="trocar">trocar</button></div>'
   +'<p class="hint" id="dica">A busca filtra conforme você digita.</p>'
-  +'<div id="novoBar" style="display:none;margin-top:10px"><button class="go ent" style="background:#fff;color:#1E7A46;border:1.5px dashed #1E7A46;margin-top:0" onclick="renderSolic()">➕ Solicitar cadastro de item novo</button></div><div id="campos"></div>'
+  +'<div id="novoBar" style="display:none;margin-top:10px"><button class="go ent" style="background:#fff;color:#1E7A46;border:1.5px dashed #1E7A46;margin-top:0" onclick="renderSolic()">➕ Solicitar cadastro de item novo</button></div><div id="dsAbas" style="display:none;margin-top:12px"></div><div id="campos"></div>'
   +'<button class="go sai" id="registrar">Registrar baixa</button><div class="toast" id="toast"></div>';
   $("busca").addEventListener("input",function(e){render(e.target.value);});
   $("busca").addEventListener("focus",function(e){render(e.target.value);});
@@ -3113,8 +3115,10 @@ function checarMudancasApp(){
 setInterval(checarMudancasApp,45000);
 document.addEventListener('visibilitychange',function(){ if(!document.hidden) checarMudancasApp(); });
 setTimeout(checarMudancasApp,4000);
-function setModo(m){ modo=m; forcarSep=false; entregaAberta="";
-  document.querySelectorAll(".mode").forEach(function(el){el.classList.toggle("on",el.dataset.m===m);});
+function setModo(m){ if(m==="dem"&&typeof podeModo==="function"&&!podeModo("dem")&&podeModo("sep")) m="sep";
+  modo=m; forcarSep=false; entregaAberta="";
+  document.querySelectorAll(".mode").forEach(function(el){el.classList.toggle("on",el.dataset.m===m||(m==="sep"&&el.dataset.m==="dem"));});
+  setTimeout(dsAbas,0);
   limparItem();
   var combo=document.querySelector(".combo");
   if(m==="man"||m==="rel"||m==="sep"||m==="cx"||m==="conf"||m==="dem"){
@@ -3173,12 +3177,12 @@ function carregarDemApp(quieto){
   gsr().withSuccessHandler(function(d){ DMA=d||DMA; dmaCarregado=true; dmaBadge(); if(modo==="dem") renderDemApp(); })
     .withFailureHandler(function(e){ $("campos").innerHTML='<div class="none">Não consegui carregar ('+esc(e.message||e)+').</div>'; }).getDemandasApp();
 }
-function dmaBadge(){ var b=$("badgeDem"); if(!b) return; var eu=dmaEu(), n=DMA.itens.filter(function(i){ return dmaSt(i.status).grupo==="andamento" && (!eu||i.resp===eu); }).length;
-  b.innerHTML=n?('<b style="color:#7A4FA3">'+n+(eu?' comigo':' em andamento')+'</b>'):"status das obras"; }
+function dmaBadge(){ var b=$("badgeDem"); if(!b) return; var eu=dmaEu(), n=DMA.itens.filter(function(i){ return dmaSt(i.status).grupo==="andamento" && (!eu||i.resp===eu); }).length, ns=dsContaSep();
+  b.innerHTML=(n?('<b style="color:#7A4FA3">'+n+(eu?' comigo':' em andamento')+'</b>'):"pedidos das obras")+(ns?' · <b style="color:#B34700">'+ns+' a separar</b>':""); if(modo==="dem"||modo==="sep") dsAbas(); }
 function dmaAbertos(){ return DMA.itens.filter(function(i){ return dmaSt(i.status).grupo==="andamento"; }); }
 function dmaParaValidar(){ return DMA.itens.filter(function(i){ return i.status==="SOLICITAÇÃO RECEBIDA"; }); }
 function renderDemApp(){
-  dmaCss();
+  dmaCss(); dsAbas();
   if(dmaItemId && dmaIt(dmaItemId)) return renderDemItemApp();
   dmaItemId="";
   var eu=dmaEu(), ab=dmaAbertos(), minhas=ab.filter(function(i){return eu&&i.resp===eu;}), val=dmaParaValidar();
@@ -3191,6 +3195,7 @@ function renderDemApp(){
     +'<button class="'+(dmaVista==="todas"?"on":"")+'" onclick="dmaVista=\'todas\';renderDemApp()">Todas<b>'+ab.length+'</b></button>'
     +'<button class="'+(dmaVista==="validar"?"on":"")+'" onclick="dmaVista=\'validar\';renderDemApp()">Validar<b>'+val.length+'</b></button></div>';
   if(dmaVista==="validar") return $("campos").innerHTML=h+dmaTelaValidar();
+  if(dmaVista==="pessoas"||dmaVista==="obras") return $("campos").innerHTML=h+dpTela();
   var base=dmaVista==="minhas"?minhas:DMA.itens, pjs={};
   if(dmaVista==="minhas"&&!eu) return $("campos").innerHTML=h+'<div class="none">Escolha o seu nome acima para ver o que está com você.</div>';
   base.forEach(function(i){ if(dmaSt(i.status).grupo==="andamento") pjs[i.projeto]=(pjs[i.projeto]||0)+1; });
@@ -3578,6 +3583,275 @@ function dmvDesfazer(rsv){
       toast(r.separado?"Desfeito. Devolva à prateleira o que estava em "+(r.onde||"separação")+".":"Desfeito.","ok"); dmvDepois(); })
     .withFailureHandler(function(e){ toast("Falha: "+(e.message||e),"err"); })
     .desvincularEstoqueDem({id:i.id, rsv:rsv, quem:dmaQuem()});
+}
+
+/* ==================== DEMANDAS E SEPARAÇÃO num lugar só ====================
+   A antiga "Separação" virou a aba "Separar e entregar" dentro de Demandas: é o mesmo trabalho
+   (o que a obra pediu → separar → entregar). Por dentro continua tudo igual: listas do painel,
+   separar pelo celular, entrega com assinatura e baia de vendas (modo interno "sep"). */
+function dsContaSep(){
+  if(typeof SEP==="undefined"||!SEP||typeof minhasSeparacoes!=="function") return null;
+  return minhasSeparacoes().filter(function(r){ return r.situacao==="A separar"; }).length
+    + (typeof baixasALevar==="function" ? baixasALevar().length : 0);
+}
+function dsAbas(){
+  var el=$("dsAbas"); if(!el) return;
+  if(modo!=="dem"&&modo!=="sep"){ el.style.display="none"; return; }
+  if(typeof dmaCss==="function") dmaCss();
+  var podeD=typeof podeModo!=="function"||podeModo("dem"), podeS=typeof podeModo!=="function"||podeModo("sep");
+  var h='', nb=function(n){ return n?'<b>'+n+'</b>':''; };
+  if(podeD){
+    var ok=typeof dmaCarregado!=="undefined"&&dmaCarregado, eu=ok?dmaEu():"", ab=ok?dmaAbertos():[];
+    var vis=modo==="dem"?(dmaVista==="todas"?"obras":dmaVista):"";
+    [["minhas","Comigo",ok?ab.filter(function(i){ return eu&&i.resp===eu; }).length:null],["obras","Por obra",ok?ab.length:null],["pessoas","Por pessoa",null],["validar","Validar",ok?dmaParaValidar().length:null]]
+      .forEach(function(x){ h+='<button class="'+(vis===x[0]?"on":"")+'" onclick="dsIrDem(\''+x[0]+'\')">'+x[1]+nb(x[2])+'</button>'; });
+  }
+  if(podeS && modo==="dem") dsPrecarregarSep();
+  if(podeS) h+='<button class="'+(modo==="sep"?"on":"")+'" onclick="dsIrSep()">Separar e entregar'+nb(dsContaSep())+'</button>';
+  el.innerHTML='<div class="dma-seg ds-seg">'+h+'</div>'; el.style.display="";
+}
+/** Para a aba mostrar quantos há a separar antes de abrir: busca as listas em silêncio (no máximo a cada 2 min). */
+var _dsSepEm = 0;
+function dsPrecarregarSep(){
+  if(typeof podeModo==="function"&&!podeModo("sep")) return;
+  if(Date.now()-_dsSepEm<120000) return; _dsSepEm=Date.now();
+  gsr().withSuccessHandler(function(l){ if(modo!=="sep"){ SEP=l||[]; if(typeof atualizaBadgeSep==="function") atualizaBadgeSep(); } }).withFailureHandler(function(){}).getSeparacoesApp();
+}
+function dsIrDem(v){ if(modo==="dem"&&!dmaItemId&&(v==="obras"||v==="pessoas")&&dmaVista===v) dpSel[v==="obras"?"obra":"pessoa"]=""; dmaVista=v; dmaItemId=""; if(modo!=="dem") setModo("dem"); else renderDemApp(); dsAbas(); }
+function dsIrSep(){ if(modo!=="sep") setModo("sep"); else { ordemSepAberta=""; baiaAberta=false; renderSep(); } dsAbas(); }
+
+/* ==================== DEMANDAS · POR OBRA e POR PESSOA — a visão da reunião no celular ====================
+   Duas abas com o mesmo jeito de painel:
+   · Por obra   — cada obra com a barra dos itens, o carregamento e quantos falta separar; tocando, todos os
+                  itens da obra, agrupados por pessoa.
+   · Por pessoa — cada pessoa com a barra dos itens; tocando, os itens dela, agrupados por obra.
+   No cartão do item a pessoa diz qual patrimônio vai para o pedido e se já está separado na rua C. */
+var dpSel = { obra:"", pessoa:"" }, dpCor = "sep", dpFiltro = "", dpTag = {};
+var DP_SEM = "— sem responsável —";
+var DP_SEP = { sep: { cor: "#1E7A46", nome: "Separado" }, lig: { cor: "#E8710A", nome: "Escolhido, falta separar" }, nao: { cor: "#B8BBBE", nome: "Nada separado" } };
+function dpDim(){ return dmaVista==="obras" ? "obra" : "pessoa"; }
+function dpChave(i, dim){ return (dim||dpDim())==="obra" ? i.projeto : (i.resp || DP_SEM); }
+function dpOnde(){ try{ return JSON.parse(localStorage.getItem("elosDpOnde")||"{}"); }catch(e){ return {}; } }
+function dpGuardaOnde(k, v){ var o = dpOnde(); o[k] = String(v||"").trim().toUpperCase(); try{ localStorage.setItem("elosDpOnde", JSON.stringify(o)); }catch(e){} }
+function dpCss(){
+  if($("dpCss")) return;
+  var s = document.createElement("style"); s.id = "dpCss"; document.head.appendChild(s);
+  s.textContent =
+    ".dp-kp{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:4px 0 12px}.dp-kp div{background:#fff;border:1px solid #D9D9D6;border-radius:11px;padding:9px 11px;cursor:pointer}"
+   +".dp-kp div.on{border-color:#002D72;box-shadow:inset 0 0 0 1px #002D72;background:#F4F7FC}.dp-kp b{display:block;font-size:22px;line-height:1.05}.dp-kp span{font-size:11px;color:#4A5568;font-weight:600}"
+   +".dp-row{background:#fff;border:1px solid #D9D9D6;border-radius:13px;padding:11px 12px;margin-bottom:8px;cursor:pointer}.dp-row:active{background:#F5F7FA}"
+   +".dp-top{display:flex;align-items:center;gap:9px}.dp-ini{flex:none;width:32px;height:32px;border-radius:50%;background:#E4E9F1;color:#33415C;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}"
+   +".dp-ini.ob{border-radius:9px;background:#002D72;color:#fff;font-size:10.5px}"
+   +".dp-nm{flex:1;min-width:0}.dp-nm b{display:block;font-size:14px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dp-nm small{display:block;font-size:11.5px;color:#75787B;margin-top:1px}"
+   +".dp-n{font-size:20px;font-weight:800;text-align:right;line-height:1}.dp-n small{display:block;font-size:10px;font-weight:600;color:#75787B}"
+   +".dp-tr{display:flex;gap:2px;height:12px;margin-top:9px}.dp-tr i{display:block;height:12px}.dp-tr i:first-child{border-radius:4px 0 0 4px}.dp-tr i:last-child{border-radius:0 4px 4px 0}.dp-tr i:only-child{border-radius:4px}"
+   +".dp-cont{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;color:#33415C;margin-top:6px}.dp-cont span{white-space:nowrap}.dp-cont .par{color:#C0341D;font-weight:700}"
+   +".dp-car{display:inline-block;border-radius:8px;padding:2px 7px;font-size:11px;font-weight:700;background:#EAF0FA;color:#002D72;margin-top:4px}.dp-car.perto{background:#FBEBE7;color:#C0341D}.dp-car.passou{background:#C0341D;color:#fff}"
+   +".dp-leg{display:flex;flex-wrap:wrap;gap:4px 12px;margin:2px 0 10px;font-size:11px;color:#4A5568}.dp-leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}"
+   +".dp-cab{display:flex;align-items:center;gap:10px;margin:2px 0 10px}.dp-cab .dp-ini{width:42px;height:42px;font-size:13px;background:#002D72;color:#fff}.dp-cab b{font-size:17px;line-height:1.2}"
+   +".dp-onde{display:flex;align-items:center;gap:7px;background:#EAF0FA;border:1px solid #C9D8EF;border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:12.5px;color:#002D72;font-weight:600}"
+   +".dp-onde input{width:58px;margin:0;padding:7px;font-size:15px;text-align:center;text-transform:uppercase}"
+   +".dp-gr{display:flex;align-items:center;gap:8px;margin:16px 2px 7px}.dp-gr .dp-ini{width:26px;height:26px;font-size:10px}.dp-gr b{font-size:13px;color:#002D72;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dp-gr span{font-size:11.5px;color:#75787B;margin-left:auto;white-space:nowrap}"
+   +".dp-it{background:#fff;border:1px solid #D9D9D6;border-left:5px solid var(--c);border-radius:12px;padding:10px 11px;margin-bottom:8px}"
+   +".dp-it .t{font-weight:700;font-size:14px;line-height:1.25}.dp-it .s{font-size:12px;color:#75787B;margin-top:2px}"
+   +".dp-v{display:flex;align-items:center;gap:7px;border-radius:9px;padding:7px 9px;margin-top:6px;font-size:12.5px}.dp-v.sep{background:#E6F4EC;color:#155e35}.dp-v.lig{background:#FFF1E3;color:#8a4b00}"
+   +".dp-v b{font-family:var(--mono);font-size:13px}.dp-v button{margin-left:auto;border:0;border-radius:8px;background:#1E7A46;color:#fff;font-weight:700;font-size:12px;padding:8px 10px;font-family:inherit;white-space:nowrap}"
+   +".dp-novo{display:flex;gap:6px;margin-top:8px}.dp-novo input{flex:1;min-width:0;margin:0;padding:10px;font-size:15px;text-transform:uppercase;font-family:var(--mono)}"
+   +".dp-novo button{border:0;border-radius:9px;font-weight:700;font-size:12.5px;padding:0 11px;font-family:inherit;white-space:nowrap}.dp-novo .a{background:#fff;color:#002D72;border:1.5px solid #002D72}.dp-novo .b{background:#1E7A46;color:#fff}"
+   +".dp-mais{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:12px}.dp-mais a{color:#002D72;font-weight:700;cursor:pointer;text-decoration:underline}"
+   +".dp-ok{font-size:12px;color:#1E7A46;font-weight:700}.dp-lista{display:block;text-align:center;font-size:12.5px;font-weight:700;color:#002D72;text-decoration:underline;cursor:pointer;margin:12px 0 4px}";
+}
+function dpIni(n){ if(n===DP_SEM) return "?"; var p = String(n||"").trim().split(/\s+/); return ((p[0]||"")[0]||"").toUpperCase()+((p.length>1?p[p.length-1][0]:"")||"").toUpperCase(); }
+function dpCurtoObra(p){ return String(p||"").split(" - ")[0]; }
+function dpIniObra(p){ return dpCurtoObra(p).replace(/[^A-Za-z0-9]/g,"").slice(0,4).toUpperCase(); }
+function dpSepDe(i){
+  var at = dmvAtivos(i);
+  if(!at.length) return "nao";
+  return at.some(function(v){ return v.situacao==="A separar"; }) ? "lig" : "sep";
+}
+/** Data de carregamento da obra (a geral, como no relatório de status). */
+function dpCarreg(proj){
+  var c = (DMA.carregamentos||{})[proj], d = c && c.geral; if(!d) return null;
+  var hoje = new Date(); hoje.setHours(0,0,0,0);
+  var p = d.split("-"), dt = new Date(+p[0], +p[1]-1, +p[2]);
+  return { txt: p[2]+"/"+p[1], dias: Math.round((dt - hoje)/86400000) };
+}
+function dpCarregHtml(proj){
+  var c = dpCarreg(proj); if(!c) return "";
+  var q = c.dias<0 ? "passou "+(-c.dias)+" d" : c.dias===0 ? "hoje" : c.dias===1 ? "amanhã" : "em "+c.dias+" d";
+  return '<span class="dp-car'+(c.dias<0?" passou":c.dias<=3?" perto":"")+'">🚚 carrega '+c.txt+' · '+q+'</span>';
+}
+/** Ordem das obras: a prioridade definida no painel; depois quem carrega primeiro. */
+function dpOrdemObras(ks){
+  var pr = DMA.prioridade || [];
+  return ks.sort(function(a,b){ var x = pr.indexOf(a), y = pr.indexOf(b); x = x<0?999:x; y = y<0?999:y;
+    var ca = dpCarreg(a), cb = dpCarreg(b);
+    return x-y || (ca?ca.dias:999)-(cb?cb.dias:999) || a.localeCompare(b); });
+}
+function dpBase(){ return dmaAbertos().filter(function(i){ return dpDim()==="obra" || !dmaProj || i.projeto===dmaProj; }); }
+function dpGrupos(L, dim){
+  var por = {};
+  L.forEach(function(i){ var k = dpChave(i, dim); (por[k] = por[k] || { nome:k, itens:[], parados:0 }).itens.push(i); if(i.parado) por[k].parados++; });
+  var ks = Object.keys(por);
+  if(dim==="obra") ks = dpOrdemObras(ks);
+  else ks.sort(function(a,b){ return (a===DP_SEM)-(b===DP_SEM) || por[b].itens.length-por[a].itens.length || a.localeCompare(b); });
+  return ks.map(function(k){ return por[k]; });
+}
+function dpConta(itens){ var k = { sep:0, lig:0, nao:0 }; itens.forEach(function(i){ k[dpSepDe(i)]++; }); return k; }
+function dpPedacos(itens){
+  var m = {}, ord = [];
+  itens.forEach(function(i){ var k = dpCor==="sep" ? dpSepDe(i) : i.status; if(!m[k]){ m[k]=0; ord.push(k); } m[k]++; });
+  if(dpCor==="sep") ord = ["sep","lig","nao"].filter(function(k){ return m[k]; });
+  else ord.sort(function(a,b){ return (dmaSt(a).ordem||0)-(dmaSt(b).ordem||0); });
+  return ord.map(function(k){ return { k:k, n:m[k], cor: dpCor==="sep" ? DP_SEP[k].cor : dmaSt(k).cor, nome: dpCor==="sep" ? DP_SEP[k].nome : dmaCurto(k) }; });
+}
+function dpChipsProj(){
+  var pjs = {}; dmaAbertos().forEach(function(i){ pjs[i.projeto] = (pjs[i.projeto]||0)+1; });
+  if(dmaProj && !pjs[dmaProj]) dmaProj = "";
+  return '<div class="dma-chips"><span class="'+(dmaProj?"":"on")+'" onclick="dmaProj=\'\';renderDemApp()">Todas as obras</span>'
+    + dpOrdemObras(Object.keys(pjs)).map(function(p){ return '<span class="'+(dmaProj===p?"on":"")+'" data-p="'+esc(p)+'" onclick="dmaProj=this.dataset.p;renderDemApp()">'+esc(dpCurtoObra(p))+' '+pjs[p]+'</span>'; }).join("")+'</div>';
+}
+function dpSegCor(){
+  return '<div class="dma-seg" style="display:flex;margin:0 0 8px"><button class="'+(dpCor==="sep"?"on":"")+'" onclick="dpCor=\'sep\';renderDemApp()">Por separação</button>'
+    +'<button class="'+(dpCor==="status"?"on":"")+'" onclick="dpCor=\'status\';renderDemApp()">Por status</button></div>';
+}
+function dpLegenda(L){
+  var vis = {}, ks = [];
+  L.forEach(function(i){ var k = dpCor==="sep" ? dpSepDe(i) : i.status; if(!vis[k]){ vis[k]=1; ks.push(k); } });
+  if(dpCor==="sep") ks = ["sep","lig","nao"].filter(function(k){ return vis[k]; });
+  else ks.sort(function(a,b){ return (dmaSt(a).ordem||0)-(dmaSt(b).ordem||0); });
+  return '<div class="dp-leg">'+ks.map(function(k){ return '<span><i style="background:'+(dpCor==="sep"?DP_SEP[k].cor:dmaSt(k).cor)+'"></i>'+esc(dpCor==="sep"?DP_SEP[k].nome:dmaCurto(k))+'</span>'; }).join("")+'</div>';
+}
+/** Abas "Por obra" e "Por pessoa": a lista com as barras, ou o detalhe de uma obra / pessoa. */
+function dpTela(){
+  dpCss();
+  var dim = dpDim(), L = dpBase();
+  if(dpSel[dim]) return dpTelaDet(L, dim);
+  var G = dpGrupos(L, dim), max = Math.max.apply(null, [1].concat(G.map(function(g){ return g.itens.length; })));
+  var k = dpConta(L), par = L.filter(function(i){ return i.parado; }).length, ob = dim==="obra";
+  var h = ob ? '' : dpChipsProj();
+  h += '<div class="dp-kp"><div><b style="color:#002D72">'+L.length+'</b><span>Itens em andamento</span></div>'
+    +(ob ? '<div><b style="color:#002D72">'+G.length+'</b><span>Obras com pedidos</span></div>'
+         : '<div><b style="color:#002D72">'+G.filter(function(g){ return g.nome!==DP_SEM; }).length+'</b><span>Pessoas com itens</span></div>')
+    +'<div><b style="color:'+(k.nao+k.lig?"#B34700":"#1E7A46")+'">'+(k.nao+k.lig)+'</b><span>Falta separar</span></div>'
+    +'<div onclick="dmaVista=\'todas\';dmaParados=true;renderDemApp()"><b style="color:'+(par?"#C0341D":"#75787B")+'">'+par+'</b><span>Parados além do prazo</span></div></div>';
+  if(!L.length) return h+'<div class="none">Nenhum item em andamento'+(dmaProj&&!ob?' nesta obra':'')+'.</div>';
+  h += dpSegCor() + dpLegenda(L);
+  G.forEach(function(g){
+    var c = dpConta(g.itens), sem = g.nome===DP_SEM;
+    var n2 = g.itens.reduce(function(a,i){ var r = ob ? (i.resp||DP_SEM) : i.projeto; if(a.indexOf(r)<0) a.push(r); return a; },[]).length;
+    h += '<div class="dp-row" data-n="'+esc(g.nome)+'" onclick="dpAbrir(this.dataset.n)"><div class="dp-top">'
+      +(ob ? '<span class="dp-ini ob">'+esc(dpIniObra(g.nome))+'</span>'
+           : '<span class="dp-ini"'+(sem?' style="background:#FDEBD8;color:#B34700"':'')+'>'+esc(dpIni(g.nome))+'</span>')
+      +'<div class="dp-nm"><b'+(sem?' style="color:#B34700"':'')+'>'+esc(sem?"Sem responsável":g.nome)+'</b>'
+      +'<small>'+n2+(ob ? ' pessoa'+(n2>1?'s':'') : ' obra'+(n2>1?'s':''))+'</small>'+(ob?dpCarregHtml(g.nome):'')+'</div>'
+      +'<div class="dp-n">'+g.itens.length+'<small>itens</small></div><span style="color:#75787B;font-size:20px">›</span></div>'
+      +'<div class="dp-tr" style="width:'+Math.max(8, g.itens.length/max*100)+'%">'+dpPedacos(g.itens).map(function(x){ return '<i title="'+esc(x.nome+': '+x.n)+'" style="flex:'+x.n+';background:'+x.cor+'"></i>'; }).join("")+'</div>'
+      +'<div class="dp-cont"><span>✅ '+c.sep+' separado'+(c.sep===1?'':'s')+'</span><span>🟠 '+c.lig+' falta separar</span><span>⬜ '+c.nao+' sem nada</span>'+(g.parados?'<span class="par">⚠ '+g.parados+' parado'+(g.parados>1?'s':'')+'</span>':'')+'</div></div>';
+  });
+  if(ob) h += '<a class="dp-lista" onclick="dmaVista=\'todas\';dmaParados=false;dmaProj=\'\';renderDemApp()">Ver todas as demandas numa lista só ›</a>';
+  return h;
+}
+function dpAbrir(n){ dpSel[dpDim()] = n; dpFiltro = ""; renderDemApp(); var c=$("campos"); if(c&&c.scrollIntoView) c.scrollIntoView({block:"start"}); }
+function dpVoltar(){ dpSel[dpDim()] = ""; renderDemApp(); }
+function dpTelaDet(L, dim){
+  var nome = dpSel[dim], ob = dim==="obra", its = L.filter(function(i){ return dpChave(i, dim)===nome; });
+  var k = dpConta(its), podeSep = typeof podeModo!=="function" || podeModo("sep"), o = dpOnde();
+  var h = '<button class="dma-btn sec" style="margin:0 0 10px;width:auto;padding:9px 14px" onclick="dpVoltar()">‹ '+(ob?"Obras":"Pessoas")+'</button>'
+    +'<div class="dp-cab"><span class="dp-ini'+(ob?' ob':'')+'">'+esc(ob?dpIniObra(nome):dpIni(nome))+'</span><div style="min-width:0"><b>'+esc(nome===DP_SEM?"Sem responsável":nome)+'</b>'
+    +'<div style="font-size:12px;color:#75787B">'+its.length+' item(ns) em andamento'+(!ob&&dmaProj?' · '+esc(dpCurtoObra(dmaProj)):'')+'</div>'+(ob?dpCarregHtml(nome):'')+'</div></div>';
+  if(!ob) h += dpChipsProj();
+  var f = function(id, n, rot, cor){ return '<div class="'+(dpFiltro===id?"on":"")+'" onclick="dpFiltro=dpFiltro===\''+id+'\'?\'\':\''+id+'\';renderDemApp()"><b style="color:'+cor+'">'+n+'</b><span>'+rot+'</span></div>'; };
+  h += '<div class="dp-kp">'+f("", its.length, "Todos", "#002D72")+f("sep", k.sep, "✅ Separados", "#1E7A46")
+    +f("lig", k.lig, "🟠 Escolhido, falta separar", "#E8710A")+f("nao", k.nao, "⬜ Nada separado", "#75787B")+'</div>';
+  if(podeSep) h += '<div class="dp-onde">📍 Separando na rua C · Col <input value="'+esc(o.col||"")+'" oninput="dpGuardaOnde(\'col\',this.value)" placeholder="—"> Nív <input value="'+esc(o.niv||"")+'" oninput="dpGuardaOnde(\'niv\',this.value)" placeholder="—"></div>';
+  var lst = its.filter(function(i){ return !dpFiltro || dpSepDe(i)===dpFiltro; });
+  if(!lst.length) return h+'<div class="none">'+(its.length?"Nada neste filtro.":"Nada em andamento aqui. 👍")+'</div>';
+  // obra → itens agrupados por pessoa; pessoa → itens agrupados por obra
+  dpGrupos(lst, ob ? "pessoa" : "obra").forEach(function(g){
+    var sem = g.nome===DP_SEM, c = dpConta(g.itens);
+    h += '<div class="dp-gr">'+(ob ? '<span class="dp-ini"'+(sem?' style="background:#FDEBD8;color:#B34700"':'')+'>'+esc(dpIni(g.nome))+'</span><b'+(sem?' style="color:#B34700"':'')+'>'+esc(sem?"Sem responsável":g.nome)+'</b>'
+                                  : '<span class="dp-ini ob">'+esc(dpIniObra(g.nome))+'</span><b>'+esc(g.nome)+'</b>')
+      +'<span>'+c.sep+' de '+g.itens.length+' separados</span></div>';
+    g.itens.sort(function(a,b){ return ({nao:0,lig:1,sep:2})[dpSepDe(a)]-({nao:0,lig:1,sep:2})[dpSepDe(b)] || b.dias-a.dias; })
+      .forEach(function(i){ h += dpCartao(i, podeSep); });
+  });
+  return h;
+}
+function dpCartao(i, podeSep){
+  var s = dmaSt(i.status), at = dmvAtivos(i), estado = dpSepDe(i);
+  var h = '<div class="dp-it" id="dp-'+esc(i.id)+'" style="--c:'+DP_SEP[estado].cor+'"><div style="display:flex;gap:8px"><div style="flex:1;min-width:0">'
+    +'<div class="t">'+esc(i.item)+'</div><div class="s">'+i.solicitado+' '+esc(i.und)+(i.pendente&&i.pendente!==i.solicitado?' · falta '+i.pendente:'')+' · '+esc(i.solicitante||"—")+'</div>'
+    +'<span class="dma-pill" style="background:'+s.cor+';color:'+dmaTxtCor(s.cor)+'">'+esc(dmaCurto(i.status))+'</span></div>'
+    +'<div class="dma-d"><b style="color:'+(i.parado?"#C0341D":"#0B1B33")+'">'+i.dias+' d</b>'+(i.parado?'<span style="color:#C0341D;font-weight:700">⚠ parado</span>':'no status')+'</div></div>';
+  at.forEach(function(v){
+    var tag = v.tipo==="Patrimônio" ? 'Nº <b>'+esc(v.cod)+'</b>' : '<b>'+esc(v.qtd)+' '+esc(v.und||"")+'</b> '+esc(v.desc);
+    if(v.situacao==="A separar")
+      h += '<div class="dp-v lig">🟠 <span>'+tag+' · falta separar</span>'+(podeSep?'<button onclick="dpMarcar(\''+esc(i.id)+'\',\''+esc(v.rsv)+'\')">✓ Separei</button>':'')+'</div>';
+    else
+      h += '<div class="dp-v sep">✅ <span>'+tag+' · '+(v.situacao==="Atendido"?'entregue':'separado'+(v.onde?' em '+esc(v.onde):''))+'</span></div>';
+  });
+  var cobre = at.reduce(function(t,v){ return t+(v.situacao==="Atendido"?0:(+v.qtd||0)); },0) >= ((+i.pendente>0)?+i.pendente:Math.max(0,(+i.solicitado||0)-(+i.atendido||0)));
+  if(!cobre || !at.length){
+    h += '<div class="dp-novo"><input placeholder="Nº / TAG" value="'+esc(dpTag[i.id]||"")+'" autocapitalize="characters" oninput="dpTag[\''+esc(i.id)+'\']=this.value">'
+      +'<button class="a" onclick="dpLigar(\''+esc(i.id)+'\',false)" title="Escolhi, ainda não separei">Escolhi</button>'
+      +(podeSep?'<button class="b" onclick="dpLigar(\''+esc(i.id)+'\',true)">✓ Já separado</button>':'')+'</div>';
+  }
+  h += '<div class="dp-mais"><span style="color:#75787B">'+(cobre&&at.length?'<span class="dp-ok">Tudo escolhido para este pedido</span>':'Material de consumo? Abra o item.')+'</span><a onclick="dmaAbrir(\''+esc(i.id)+'\')">Abrir item ›</a></div>';
+  return h+'</div>';
+}
+function dpOndeOk(){
+  var o = dpOnde();
+  if(!o.col || !o.niv){ toast("Diga a coluna e o nível da rua C no quadro azul, no alto.","err"); var q=document.querySelector(".dp-onde input"); if(q) q.focus(); return null; }
+  return o;
+}
+/** Liga o patrimônio digitado ao pedido; com "já separado", marca na rua C e avança o status quando cobre o que falta. */
+function dpLigar(id, separado){
+  var i = dmaIt(id); if(!i || dmaPrecisaNome()) return;
+  var t = String(dpTag[id]||"").trim().toUpperCase(); if(!t) return toast("Digite o nº do patrimônio.","err");
+  var it = ((typeof CAT!=="undefined"&&CAT)||[]).filter(function(x){ return x.tipo==="P" && String(x.tag||"").toUpperCase()===t; })[0];
+  if(!it) return toast("Patrimônio "+t+" não está no estoque disponível (pode estar em obra, baixado ou não cadastrado).","err");
+  if(!dmvPode(it)) return toast(t+" está "+(it.sepPara?"separado para "+it.sepPara:(it.situacao||""))+". Só dá para escolher o que está disponível.","err");
+  var o = separado ? dpOndeOk() : null; if(separado && !o) return;
+  var quem = dmaQuem() || euMesmo();
+  toast("Gravando "+t+"…","");
+  gsr().withSuccessHandler(function(r){
+    if(!r||!r.ok) return toast((r&&r.erro)||"Não gravou.","err");
+    dpTag[id] = "";
+    if(!separado) { toast("✓ "+t+" escolhido para o pedido. Falta separar.","ok"); return dmvDepois(); }
+    var nv = (r.novas||[])[0]; if(!nv) return dmvDepois();
+    gsr().withSuccessHandler(function(x){
+      if(!x||!x.ok){ toast("Escolhido, mas não marquei separado ("+((x&&x.erro)||"erro")+").","warn"); return dmvDepois(); }
+      dpAvancar(i, [nv], "C-"+o.col+"-"+o.niv);
+    }).withFailureHandler(function(e){ toast("Escolhido, mas não marquei separado ("+(e.message||e)+").","warn"); dmvDepois(); })
+      .marcarSeparadoApp({linha:nv.linha, resp:quem, rua:"C", coluna:o.col, nivel:o.niv});
+  }).withFailureHandler(function(e){ toast("Falha: "+(e.message||e),"err"); })
+    .vincularEstoqueDem({id:i.id, itens:[{tag:t}], quem:dmaQuem()});
+}
+/** "✓ Separei" num patrimônio que já estava escolhido. */
+function dpMarcar(id, rsv){
+  var i = dmaIt(id); if(!i || dmaPrecisaNome()) return;
+  var v = dmvAtivos(i).filter(function(x){ return x.rsv===rsv; })[0]; if(!v) return;
+  var o = dpOndeOk(); if(!o) return;
+  toast("Marcando separado…","");
+  gsr().withSuccessHandler(function(x){
+    if(!x||!x.ok) return toast((x&&x.erro)||"Não marcou.","err");
+    v.situacao = "Separado"; dpAvancar(i, [], "C-"+o.col+"-"+o.niv);
+  }).withFailureHandler(function(e){ toast("Falha: "+(e.message||e),"err"); })
+    .marcarSeparadoApp({linha:v.linha, resp:dmaQuem()||euMesmo(), rua:"C", coluna:o.col, nivel:o.niv});
+}
+/** Se tudo o que foi escolhido está separado e cobre o que falta, o item passa para SEPARAÇÃO (como na ficha do item). */
+function dpAvancar(i, novas, onde){
+  var todos = dmvAtivos(i).concat(novas.map(function(n){ return { situacao:"Separado", qtd:n.qtd }; }));
+  var tem = todos.reduce(function(s,v){ return s+(v.situacao==="Separado"?(+v.qtd||0):0); },0);
+  var falta = (+i.pendente>0) ? +i.pendente : Math.max(0,(+i.solicitado||0)-(+i.atendido||0));
+  var aSep = todos.some(function(v){ return v.situacao==="A separar"; });
+  var cedo = /^(SOLICITAÇÃO RECEBIDA|PENDENTE RETORNO PROJETO|AGUARDANDO COMPRA|CALIBRAÇÃO|MANUTENÇÃO|FABRICAÇÃO|PINTURA)$/.test(i.status);
+  if(cedo && !aSep && falta>0 && tem>=falta){
+    gsr().withSuccessHandler(function(x){ toast("✓ Separado em "+onde+(x&&x.ok?" · item passou para Separação":"")+".","ok"); dmvDepois(); })
+      .withFailureHandler(function(){ toast("✓ Separado em "+onde+".","ok"); dmvDepois(); })
+      .mudarStatusDemanda({ids:[i.id], status:"SEPARAÇÃO", comentario:"Separado na rua "+onde+" pelo aplicativo.", quem:dmaQuem()});
+  } else { toast("✓ Separado em "+onde+".","ok"); dmvDepois(); }
 }
 
 /* ==================== SEPARAÇÃO — listas vindas do painel ==================== */
@@ -4015,6 +4289,8 @@ function atualizaBadgeSep(){
   var n=minhasSeparacoes().filter(function(r){return r.situacao==="A separar";}).length
        + (typeof baixasALevar==="function" ? baixasALevar().length : 0);
   b.textContent = n ? (n===1?"1 item na fila":n+" itens na fila") : "nada pendente";
+  if(typeof DMA!=="undefined"&&DMA&&DMA.itens) dmaBadge(); else { var bd=$("badgeDem"); if(bd) bd.innerHTML=n?'<b style="color:#B34700">'+n+' a separar</b>':'pedidos das obras'; }
+  if(modo==="dem"||modo==="sep") dsAbas();
   var p=ab.querySelector('.pend');
   if(n){ if(!p){ p=document.createElement('span'); p.className='pend'; ab.appendChild(p); }
          p.textContent=n; ab.style.borderColor='#FF6900'; }
@@ -4068,6 +4344,7 @@ function barraAlmox(){
 }
 
 function renderSep(){
+  dsAbas();
   if(!almoxarife && !verTodas){ $("campos").innerHTML=telaQuemSepara(); return; }
   if(ordemSepAberta){
     var o=ordensSep().filter(function(x){return x.obra===ordemSepAberta;})[0];
@@ -6363,7 +6640,7 @@ $("mostrarQR").addEventListener("click",function(){
 </script>
 <script>
 /* ===== APLICATIVO INSTALADO: barra de "sem internet", fila, "Precisa de atenção" e instalação ===== */
-var PWA_VERSAO = '1.2.0';
+var PWA_VERSAO = '1.3.0';
 function pwaQuando(iso) {
   if (!iso) return ''; var d = new Date(iso); if (isNaN(d)) return '';
   var p = function (n) { return (n < 10 ? '0' : '') + n; }, hoje = new Date();
