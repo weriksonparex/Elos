@@ -36,7 +36,7 @@ var PWA_NAO_GUARDA = { getPainel: 1 };
 var PWA_ROTULO = { cadastrarConsumivel: 'Cadastrar item novo', cadastrarPatrimonio: 'Cadastrar patrimônio novo',
   cadastrarUnidadesPat: 'Cadastrar patrimônios', recusarSolicitacao: 'Recusar solicitação', proximoCodigo: 'Gerar código novo',
   mudarStatusDemanda: 'Mudar status da demanda', salvarItemDemanda: 'Alterar item da demanda', comentarDemanda: 'Comentar na demanda',
-  lancarValidacaoDemanda: 'Revalidação das demandas', trocarMinhaSenha: 'Trocar a senha', entrarUsuario: 'Entrar' };
+  lancarValidacaoDemanda: 'Revalidação das demandas', vincularEstoqueDem: 'Ligar o pedido ao estoque', desvincularEstoqueDem: 'Desfazer a ligação com o estoque', trocarMinhaSenha: 'Trocar a senha', entrarUsuario: 'Entrar' };
 
 /* ---- banco do aparelho (IndexedDB) ---- */
 var _pwaDb = null;
@@ -429,6 +429,7 @@ header #btAvisosApp{margin-left:4px;cursor:pointer;font-size:16px;line-height:1;
 .pill-abc{display:inline-block;font-size:9px;font-weight:700;padding:1px 6px;border-radius:20px;color:#fff}
 .mode.sep.on{background:#002D72}
 .mode.dem.on{background:#7A4FA3}
+.dmv-l,.dmv-c{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid #EEF0F3;font-size:13px}.dmv-x{border:1px solid #F0C4BD;background:#fff;color:#C0341D;border-radius:8px;width:34px;height:34px;font-size:14px;cursor:pointer}.dmv-b{border:0;background:#7A4FA3;color:#fff;border-radius:8px;padding:9px 12px;font-weight:700;font-size:12.5px;cursor:pointer;white-space:nowrap}.dmv-ja{display:flex;gap:8px;align-items:center;font-size:13px;margin-top:10px;font-weight:600;color:#002D72}.dmv-ja input{width:auto;margin:0}.dmv-chip{display:inline-block;font-size:10.5px;font-weight:700;color:#5B3A85;background:#F1EAF8;border-radius:8px;padding:1px 6px;margin-right:4px}
 .mode.rel.on{background:#0B1B33}
 .badge{display:inline-block;background:#C0341D;color:#fff;font-size:10px;font-weight:700;padding:1px 7px;border-radius:20px;margin-left:6px}
 .mode.ret.on{background:#0A7A8C}
@@ -3213,7 +3214,7 @@ function renderDemApp(){
       var s=dmaSt(i.status);
       h+='<div class="dma-card" style="--c:'+s.cor+'" onclick="dmaAbrir(\''+i.id+'\')"><div style="min-width:0;flex:1"><div class="t">'+esc(i.item)+(i.rem?' <span style="font-size:10px;border:1px solid #B8C0CA;color:#3B4A5C;border-radius:8px;padding:0 5px;white-space:nowrap">remessa '+i.rem.n+'/'+i.rem.de+'</span>':'')+(i.flag?' <span style="font-size:10px;border:1px solid #002D72;color:#002D72;border-radius:4px;padding:0 4px">'+esc(i.flag)+'</span>':'')+'</div>'
         +'<div class="s">'+i.solicitado+' '+esc(i.und)+(i.pendente&&i.pendente!==i.solicitado?' · falta '+i.pendente:i.pendente?'':' · ✓ atendido')+' · '+esc(i.solicitante||"—")+(dmaVista!=="minhas"&&i.resp?' · '+esc(i.resp.split(" ")[0]):'')+'</div>'
-        +'<span class="dma-pill" style="background:'+s.cor+';color:'+dmaTxtCor(s.cor)+'">'+esc(dmaCurto(i.status))+'</span>'+(i.coment&&i.coment!=="Em avaliação. Solicitação nova"?'<div class="s" style="font-style:italic">“'+esc(String(i.coment).slice(0,80))+'”</div>':'')+'</div>'
+        +(dmvAtivos(i).length?'<span class="dmv-chip">🔗 '+dmvAtivos(i).map(function(v){ return v.tipo==="Patrimônio"?v.cod:v.qtd+' '+(v.und||''); }).join(', ')+'</span> ':'')+'<span class="dma-pill" style="background:'+s.cor+';color:'+dmaTxtCor(s.cor)+'">'+esc(dmaCurto(i.status))+'</span>'+(i.coment&&i.coment!=="Em avaliação. Solicitação nova"?'<div class="s" style="font-style:italic">“'+esc(String(i.coment).slice(0,80))+'”</div>':'')+'</div>'
         +'<div class="dma-d"><b style="color:'+(i.parado?"#C0341D":"#0B1B33")+'">'+i.dias+' d</b>'+(i.parado?'<span style="color:#C0341D;font-weight:700">⚠ parado</span>':'no status')+(i.atrasado?'<br><span style="color:#C0341D">⏰ prazo</span>':'')+'</div></div>';
     });
   });
@@ -3230,6 +3231,7 @@ function renderDemItemApp(){
     +'<span>'+esc(i.solicitante||"—")+'</span>'+(i.resp?'<span>Resp. <b>'+esc(i.resp.split(" ")[0])+'</b></span>':'')+(i.prazo?'<span style="'+(i.atrasado?'background:#FDECEA;color:#C0341D':'')+'">Prazo <b>'+esc(i.prazo.split("-").reverse().join("/"))+'</b></span>':'')
     +(i.reqNum?'<span>'+esc(i.reqNum)+(i.oc?' · '+esc(i.oc):'')+'</span>':'')+'</div>'
     +'<div style="font-size:12px;margin-top:8px;color:'+(i.parado?'#C0341D':'#4A5568')+'">'+(i.parado?'⚠ ':'')+'Em <b>'+esc(dmaCurto(i.status))+'</b> há '+i.dias+' dia(s)'+(s.alerta?' (alerta: '+s.alerta+')':'')+'</div></div>';
+  h+=dmaBoxVinc(i);
   h+='<div class="dma-box"><h3>Mudar o status</h3><div class="dma-sts">'+DMA.status.map(function(x){ var at=x.nome===i.status;
       return '<button class="'+(at?"at":"")+'" style="--c:'+x.cor+';--t:'+dmaTxtCor(x.cor)+'" data-st="'+esc(x.nome)+'" onclick="dmaStatus(this.dataset.st)">'+(at?"✓ ":"")+esc(dmaCurto(x.nome))+'</button>'; }).join("")+'</div>'
     +'<textarea class="dma-ta" id="dmaStCom" placeholder="Comentário junto com a mudança (opcional) — ex.: carga 4420" style="margin-top:9px;min-height:44px"></textarea></div>';
@@ -3447,6 +3449,135 @@ function pedirQuemTela(ok,cancela){
     +'<input id="qtBusca" placeholder="buscar nome…" oninput="_qtDesenhar()" style="font-size:18px;padding:12px;border-radius:12px;width:100%;box-sizing:border-box;margin-bottom:6px">'
     +'<div id="qtLista"></div><button onclick="_qtCancela()" style="background:#fff !important;color:#C0341D !important;border:1.5px solid #E5B8B0 !important">Cancelar</button></div>';
   _qtDesenhar();
+}
+
+/* ==================== DEMANDAS › separar do estoque pelo celular ====================
+   O item que a obra pediu é ligado ao material do estoque, do mesmo jeito que no painel:
+   consumível por quantidade, patrimônio pelo nº (TAG). Vai para a Separação como "A separar"
+   — ou já "Separado" na rua C, se quem está no celular já pôs lá. A baixa continua na entrega
+   (Separação › Entregar), e o que for entregue soma sozinho no atendido da demanda. */
+var dmvBusca = "", dmvQtd = {}, dmvJa = false, dmvCol = "", dmvNiv = "", dmvTag = "";
+function dmvAtivos(i){ return (i.vinc||[]).filter(function(v){ return v.situacao!=="Cancelado"; }); }
+function dmvLivre(it){ return it.tipo==="P" ? 1 : Math.max(0,(+it.saldo||0)-(+it.sepQtd||0)); }
+function dmvPode(it){ return it.tipo==="P" ? ((it.situacao||"Disponível")==="Disponível" && !it.sepPara) : dmvLivre(it)>0; }
+/** Sugestões: o nome do item pedido (ou a busca) contra o catálogo — só o que está livre. */
+function dmvCands(i){
+  var q = norm(dmvBusca||"").trim(), base = q || norm(i.item||"");
+  var pal = base.split(/\s+/).filter(function(w){ return w.length>=3 && !/^(de|da|do|das|dos|com|para|tipo|und|unid)$/.test(w); });
+  if(!pal.length) return [];
+  var cat = (typeof CAT!=="undefined" && CAT) || [], out = [];
+  cat.forEach(function(it){
+    if(!dmvPode(it)) return;
+    var t = norm([it.desc, it.cod, it.tag].join(" ")), n = 0;
+    pal.forEach(function(w){ if(t.indexOf(w)>=0) n++; });
+    if(q ? n===pal.length : n>=Math.min(2,pal.length)) out.push({it:it, n:n});
+  });
+  out.sort(function(a,b){ return b.n-a.n || (a.it.tipo==="P")-(b.it.tipo==="P") || String(a.it.desc).localeCompare(String(b.it.desc)); });
+  return out.slice(0,12).map(function(x){ return x.it; });
+}
+function dmvRotSit(v){
+  if(v.situacao==="Atendido") return '<span style="color:#1E7A46;font-weight:700">✓ entregue</span>';
+  if(v.situacao==="Separado") return '<span style="color:#002D72;font-weight:700">separado'+(v.onde?' em '+esc(v.onde):'')+'</span>';
+  return '<span style="color:#B34700;font-weight:700">a separar</span>';
+}
+/** Quadro dentro da ficha do item da demanda. */
+function dmaBoxVinc(i){
+  if(dmaSt(i.status).grupo!=="andamento") return "";
+  var at = dmvAtivos(i), h = '<div class="dma-box" id="dmvBox"><h3>🔗 Material do estoque para este pedido</h3>';
+  if(at.length){
+    h += at.map(function(v){
+      return '<div class="dmv-l"><div style="min-width:0;flex:1"><b>'+esc(v.qtd)+' '+esc(v.und||"")+'</b> · '+esc(v.desc)
+        +'<div style="font-size:11.5px;color:#75787B">'+(v.tipo==="Patrimônio"?'Patrimônio nº <b>'+esc(v.cod)+'</b>':'cód. '+esc(v.cod))+' · '+dmvRotSit(v)+'</div></div>'
+        +(v.situacao!=="Atendido"?'<button class="dmv-x" title="Desfazer" onclick="dmvDesfazer(\''+esc(v.rsv)+'\')">✕</button>':'')+'</div>';
+    }).join("");
+  } else h += '<div style="font-size:12.5px;color:#4A5568;margin-bottom:6px">Nada ligado ainda. Escolha abaixo o que vai para a obra — vai para a lista de <b>Separação</b>.</div>';
+  // nº de patrimônio direto
+  h += '<div style="display:flex;gap:8px;margin-top:10px"><input id="dmvTag" placeholder="Nº do patrimônio (TAG)" value="'+esc(dmvTag)+'" oninput="dmvTag=this.value" style="flex:1;text-transform:uppercase" autocapitalize="characters">'
+    +'<button class="dma-btn" style="width:auto;margin:0;padding:0 14px" onclick="dmvPorTag()">Ligar</button></div>';
+  // busca no estoque
+  h += '<input type="search" id="dmvQ" placeholder="🔎 Procurar no estoque (nome, código ou TAG)" value="'+esc(dmvBusca)+'" style="margin-top:8px"'
+    +' oninput="dmvBusca=this.value;clearTimeout(window._dmvT);window._dmvT=setTimeout(function(){dmvRedesenhar(true)},350)">';
+  var c = dmvCands(i), falta = Math.max(0,(+i.pendente||+i.solicitado||0) - at.reduce(function(s,v){ return s+(v.situacao==="Atendido"?0:(+v.qtd||0)); },0));
+  h += '<div style="font-size:11.5px;color:#75787B;margin:8px 0 4px">'+(dmvBusca?'Resultado da busca':'Parecidos com o pedido')+' · só o que está livre</div>';
+  if(!c.length) h += '<div style="font-size:12.5px;color:#75787B">Nada livre com esse nome. Procure por outra palavra ou pelo código.</div>';
+  c.forEach(function(it){
+    var k = it.tipo==="P" ? "P:"+it.tag : "C:"+it.cod;
+    if(it.tipo==="P"){
+      h += '<div class="dmv-c"><div style="min-width:0;flex:1"><b>'+esc(it.desc)+'</b><div style="font-size:11.5px;color:#75787B">Patrimônio nº <b>'+esc(it.tag)+'</b>'+(it.rua?' · '+esc([it.rua,it.coluna,it.nivel].filter(Boolean).join("-")):'')+'</div></div>'
+        +'<button class="dmv-b" onclick="dmvLigar(\'P\',\''+esc(it.tag)+'\')">Ligar</button></div>';
+    } else {
+      var livre = dmvLivre(it), q = dmvQtd[k]!=null ? dmvQtd[k] : Math.min(livre, falta||1);
+      h += '<div class="dmv-c"><div style="min-width:0;flex:1"><b>'+esc(it.desc)+'</b><div style="font-size:11.5px;color:#75787B">cód. '+esc(it.cod)+' · livre <b>'+livre+' '+esc(it.und||"")+'</b>'+(it.loc?' · '+esc(it.loc):'')+'</div></div>'
+        +'<input type="number" inputmode="decimal" min="0" max="'+livre+'" value="'+q+'" style="width:64px;margin:0" oninput="dmvQtd[\''+esc(k)+'\']=this.value">'
+        +'<button class="dmv-b" onclick="dmvLigar(\'C\',\''+esc(it.cod)+'\')">Ligar</button></div>';
+    }
+  });
+  // já separado agora (quem tem a Separação liberada)
+  if(typeof podeModo!=="function" || podeModo("sep")){
+    h += '<label class="dmv-ja"><input type="checkbox" '+(dmvJa?'checked':'')+' onchange="dmvJa=this.checked;dmvRedesenhar()"> Já separei agora (está na rua C)</label>'
+      +(dmvJa?'<div style="display:flex;gap:8px;margin-top:6px"><input placeholder="Coluna" value="'+esc(dmvCol)+'" oninput="dmvCol=this.value" style="margin:0"><input placeholder="Nível" value="'+esc(dmvNiv)+'" oninput="dmvNiv=this.value" style="margin:0"></div>':'');
+  }
+  return h+'</div>';
+}
+function dmvRedesenhar(foco){
+  var i = dmaIt(dmaItemId), b = $("dmvBox"); if(!i||!b) return;
+  var d = document.createElement("div"); d.innerHTML = dmaBoxVinc(i); b.replaceWith(d.firstChild);
+  if(foco){ var q=$("dmvQ"); if(q){ q.focus(); try{ q.setSelectionRange(q.value.length,q.value.length); }catch(e){} } }
+}
+function dmvPorTag(){
+  var t = String(dmvTag||"").trim().toUpperCase(); if(!t) return toast("Digite o nº do patrimônio.","err");
+  var it = ((typeof CAT!=="undefined"&&CAT)||[]).filter(function(x){ return x.tipo==="P" && String(x.tag||"").toUpperCase()===t; })[0];
+  if(!it) return toast("Patrimônio "+t+" não está no estoque disponível (pode estar em obra, baixado ou não cadastrado).","err");
+  if(!dmvPode(it)) return toast(t+" está "+(it.sepPara?"separado para "+it.sepPara:(it.situacao||""))+" — só dá para ligar o que está disponível.","err");
+  dmvLigar("P", it.tag);
+}
+function dmvLigar(tipo, chave){
+  var i = dmaIt(dmaItemId); if(!i || dmaPrecisaNome()) return;
+  var x = tipo==="P" ? {tag:chave} : {cod:chave, qtd:Number(String(dmvQtd["C:"+chave]!=null?dmvQtd["C:"+chave]:"").replace(",","."))||0};
+  if(tipo==="C" && !(x.qtd>0)){
+    var it = ((typeof CAT!=="undefined"&&CAT)||[]).filter(function(c){ return c.tipo!=="P" && String(c.cod)===String(chave); })[0];
+    x.qtd = it ? Math.min(dmvLivre(it), Math.max(1,+i.pendente||+i.solicitado||1)) : 0;
+    if(!(x.qtd>0)) return toast("Diga a quantidade.","err");
+  }
+  if(dmvJa && !String(dmvCol).trim()) return toast("Diga a coluna da rua C onde ficou (ou desmarque \"Já separei agora\").","err");
+  var ja = dmvJa, col = String(dmvCol).trim().toUpperCase(), niv = String(dmvNiv).trim().toUpperCase(), quem = dmaQuem() || euMesmo();
+  toast("Ligando ao estoque…","");
+  gsr().withSuccessHandler(function(r){
+    if(!r||!r.ok) return toast((r&&r.erro)||"Não ligou.","err");
+    var avisos = (r.erros||[]).length ? " · "+r.erros.join(" ") : "";
+    if(ja && (r.novas||[]).length){
+      var n = r.novas.length, feitos = 0, falhou = "", onde = "C"+(col?"-"+col:"")+(niv?"-"+niv:"");
+      var fim = function(){
+        if(falhou){ toast("Ligado, mas não marquei como separado ("+falhou+"). Marque pela Separação."+avisos,"warn"); return dmvDepois(); }
+        // o que está ligado (e não entregue) cobre o que falta? o item passa para Separação, com onde ficou
+        var tem = dmvAtivos(i).reduce(function(s,v){ return s+(v.situacao==="Atendido"?0:(+v.qtd||0)); },0) + r.novas.reduce(function(s,v){ return s+(+v.qtd||0); },0);
+        var falta = (+i.pendente>0) ? +i.pendente : Math.max(0,(+i.solicitado||0)-(+i.atendido||0));
+        var cedo = /^(SOLICITAÇÃO RECEBIDA|PENDENTE RETORNO PROJETO|AGUARDANDO COMPRA|CALIBRAÇÃO|MANUTENÇÃO|FABRICAÇÃO|PINTURA)$/.test(i.status);
+        if(cedo && falta>0 && tem>=falta){
+          var com = "Separado na rua "+onde+" pelo aplicativo: "+r.novas.map(function(v){ return v.tipo==="Patrimônio"?v.cod:v.qtd+" "+v.und+" "+v.desc; }).join(", ");
+          gsr().withSuccessHandler(function(x){ toast("✓ Ligado e separado na rua "+onde+(x&&x.ok?" · item passou para Separação":"")+"."+avisos,"ok"); dmvDepois(); })
+            .withFailureHandler(function(){ toast("✓ Ligado e separado na rua "+onde+"."+avisos,"ok"); dmvDepois(); })
+            .mudarStatusDemanda({ids:[i.id], status:"SEPARAÇÃO", comentario:com, quem:dmaQuem()});
+        } else { toast("✓ Ligado e separado na rua "+onde+"."+avisos,"ok"); dmvDepois(); }
+      };
+      r.novas.forEach(function(nv){
+        gsr().withSuccessHandler(function(){ if(++feitos===n) fim(); })
+          .withFailureHandler(function(e){ falhou = String(e.message||e); if(++feitos===n) fim(); })
+          .marcarSeparadoApp({linha:nv.linha, resp:quem, rua:"C", coluna:col, nivel:niv});
+      });
+    } else { toast("✓ Ligado ao estoque — foi para a Separação (a separar)."+avisos,"ok"); dmvDepois(); }
+  }).withFailureHandler(function(e){ toast("Falha: "+(e.message||e),"err"); })
+    .vincularEstoqueDem({id:i.id, itens:[x], quem:dmaQuem()});
+}
+function dmvDepois(){ dmvBusca=""; dmvTag=""; dmvQtd={}; carregarDemApp(true); try{ recarregar(function(){}); }catch(e){} }
+function dmvDesfazer(rsv){
+  var i = dmaIt(dmaItemId); if(!i || dmaPrecisaNome()) return;
+  var v = dmvAtivos(i).filter(function(x){ return x.rsv===rsv; })[0]; if(!v) return;
+  if(!confirm("Desfazer: "+v.qtd+" "+(v.und||"")+" · "+v.desc+" ("+v.cod+")?\n\nVolta a ficar livre no estoque"+(v.situacao==="Separado"?" — devolva à prateleira o que já estava na rua C.":"."))) return;
+  gsr().withSuccessHandler(function(r){ if(!r||!r.ok) return toast((r&&r.erro)||"Não desfez.","err");
+      toast(r.separado?"Desfeito. Devolva à prateleira o que estava em "+(r.onde||"separação")+".":"Desfeito.","ok"); dmvDepois(); })
+    .withFailureHandler(function(e){ toast("Falha: "+(e.message||e),"err"); })
+    .desvincularEstoqueDem({id:i.id, rsv:rsv, quem:dmaQuem()});
 }
 
 /* ==================== SEPARAÇÃO — listas vindas do painel ==================== */
@@ -6232,7 +6363,7 @@ $("mostrarQR").addEventListener("click",function(){
 </script>
 <script>
 /* ===== APLICATIVO INSTALADO: barra de "sem internet", fila, "Precisa de atenção" e instalação ===== */
-var PWA_VERSAO = '1.1.1';
+var PWA_VERSAO = '1.2.0';
 function pwaQuando(iso) {
   if (!iso) return ''; var d = new Date(iso); if (isNaN(d)) return '';
   var p = function (n) { return (n < 10 ? '0' : '') + n; }, hoje = new Date();
