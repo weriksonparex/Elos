@@ -1,6 +1,6 @@
 /* Service worker do aplicativo da inspeção: guarda o aplicativo no aparelho para abrir sem internet.
    Os dados das inspeções NÃO passam por aqui (ficam no banco do aparelho e sobem pela ponte). */
-var VERSAO = 'elos-inspecao-1.1.0';
+var VERSAO = 'elos-inspecao-1.1.1';
 var CASCO = ['./', 'index.html', 'config.js', 'manifest.webmanifest',
   'icones/icone-192.png', 'icones/icone-512.png', 'icones/icone-maskable-512.png', 'icones/apple-touch-icon.png'];
 // leitor de PDF da NF-e e fontes: guardados para funcionar sem internet também

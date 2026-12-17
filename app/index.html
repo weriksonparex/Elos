@@ -70,6 +70,10 @@ function pwaId() {
   try { if (crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
   return 'op-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
 }
+function pwaTrecho(t) {
+  var x = String(t || '').replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+  return x ? ': "' + x.slice(0, 160) + '"' : '';
+}
 function pwaSemRede() { return navigator.onLine === false || !!window.PWA_SIMULA_SEM_INTERNET; }
 
 /* ---- chamada ao servidor (POST text/plain: o navegador não faz a pergunta prévia que o Google não responde) ---- */
@@ -81,8 +85,20 @@ function pwaServidor(fn, args, demora) {
   var relogio = ctl ? setTimeout(function () { ctl.abort(); }, demora || 90000) : 0;
   return fetch(PWA_API, { method: 'POST', redirect: 'follow', signal: ctl ? ctl.signal : undefined,
     headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ pwa: 1, fn: fn, args: args }) })
-    .then(function (r) { if (!r.ok) throw new Error('o sistema respondeu ' + r.status); return r.json(); })
-    .catch(function (e) { clearTimeout(relogio); var x = new Error('sem conexão com o sistema'); x.rede = true; x.causa = e; throw x; })
+    .then(function (r) {
+      return r.text().then(function (t) {
+        if (!r.ok) throw new Error('o ELOS respondeu HTTP ' + r.status + pwaTrecho(t));
+        try { return JSON.parse(t); }
+        catch (e) { throw new Error('o ELOS respondeu uma página em vez de dados' + pwaTrecho(t)); }
+      });
+    })
+    .catch(function (e) {
+      clearTimeout(relogio);
+      var det = String((e && e.message) || e);
+      if (/Failed to fetch|NetworkError|Load failed|aborted/i.test(det)) det = navigator.onLine === false ? 'sem internet' : 'o ELOS não respondeu ou bloqueou o acesso (' + det + ')';
+      window.PWA_ULTIMO_ERRO = det;
+      var x = new Error(navigator.onLine === false ? 'sem internet' : 'Não consegui falar com o ELOS: ' + det); x.rede = true; x.causa = e; throw x;
+    })
     .then(function (j) {
       clearTimeout(relogio);
       if (j && j.__erro) { var e2 = new Error(j.__erro); e2.servidor = true; throw e2; }
@@ -96,13 +112,15 @@ function pwaLer(token, nome, a, ok, erro) {
   var k = pwaChave(nome, a);
   var daCopia = function (e) {
     PWA_PRONTO.then(function () { return pwaIdb('leituras', 'readonly', function (s) { return s.get(k); }); }).then(function (g) {
-      if (!g) return erro && erro(new Error('Sem internet, e estes dados ainda não foram baixados neste aparelho. Abra uma vez com internet.'));
+      if (!g) return erro && erro(new Error(navigator.onLine === false
+        ? 'Sem internet, e estes dados ainda não foram baixados neste aparelho. Abra uma vez com internet.'
+        : ((e && e.message) || 'Não consegui falar com o ELOS') + ' — confira se o Code.gs da revisão (44) foi publicado como Nova versão na implantação que já existe'));
       if (nome === 'getCatalogo') PWA_FOTO_EM = g.em;
       ok && ok(pwaSobrepor(nome, pwaClone(g.v)));
       pwaBarraLogo();
     }, function () { erro && erro(e); });
   };
-  if (pwaSemRede()) return daCopia();
+  if (pwaSemRede()) return daCopia({ message: 'sem internet' });
   pwaServidor('appExec', [token, nome, a || []]).then(function (v) {
     if (!PWA_NAO_GUARDA[nome]) {
       var em = new Date().toISOString(); if (nome === 'getCatalogo') PWA_FOTO_EM = em;
@@ -6214,7 +6232,7 @@ $("mostrarQR").addEventListener("click",function(){
 </script>
 <script>
 /* ===== APLICATIVO INSTALADO: barra de "sem internet", fila, "Precisa de atenção" e instalação ===== */
-var PWA_VERSAO = '1.1.0';
+var PWA_VERSAO = '1.1.1';
 function pwaQuando(iso) {
   if (!iso) return ''; var d = new Date(iso); if (isNaN(d)) return '';
   var p = function (n) { return (n < 10 ? '0' : '') + n; }, hoje = new Date();

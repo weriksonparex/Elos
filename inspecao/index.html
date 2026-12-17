@@ -28,7 +28,7 @@ window.ELOS_PWA = true;
 
   function erroLegivel(e) {
     if (navigator.onLine === false) return new Error('sem internet');
-    return new Error('sem conexão com o sistema' + (e && e.message ? ' (' + e.message + ')' : ''));
+    return new Error('não consegui falar com o ELOS' + (e && e.message ? ' (' + e.message + ')' : ''));
   }
   function chamar(fn, arg) {
     if (!API) return Promise.reject(new Error('endereço do sistema não configurado no aplicativo'));
@@ -40,8 +40,11 @@ window.ELOS_PWA = true;
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ pwa: 1, fn: fn, arg: arg })
     }).then(function (r) {
-      if (!r.ok) throw new Error('o sistema respondeu ' + r.status);
-      return r.json();
+      return r.text().then(function (t) {
+        var tr = String(t || '').replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160);
+        if (!r.ok) throw new Error('o ELOS respondeu HTTP ' + r.status + (tr ? ': "' + tr + '"' : ''));
+        try { return JSON.parse(t); } catch (e) { throw new Error('o ELOS respondeu uma página em vez de dados' + (tr ? ': "' + tr + '"' : '')); }
+      });
     }).catch(function (e) { clearTimeout(relogio); throw erroLegivel(e); })
       .then(function (j) {
         clearTimeout(relogio);
@@ -3190,7 +3193,7 @@ function nfeFechar(){ nfeLida=null; var b=document.getElementById('nfePrev'); b.
    - Finalizada sem internet: fica marcada (drivePendente) e vai para o Drive sozinha quando voltar.
    - "Subir itens para cadastro" que não foi: a fila (envioPendente) que já existia é tentada de novo sozinha.
    - Instalar na tela inicial (Android: botão; iPhone: instrução) e o service worker (abre sem internet). */
-var PWA_VERSAO = '1.1.0';
+var PWA_VERSAO = '1.1.1';
 var pwaRodando = false, pwaTentou = {}, pwaTinhaPend = false;
 
 function pwaNome(x) {
