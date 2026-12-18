@@ -1,6 +1,6 @@
 {
- "name": "ELOS · Almoxarifado — Parex",
- "short_name": "ELOS",
+ "name": "Elos Estoque — Parex",
+ "short_name": "Elos Estoque",
  "lang": "pt-BR",
  "description": "Aplicativo do almoxarifado da Parex: entrada, saída, separação, caixas, manutenção, retorno e conferência — funciona sem internet.",
  "start_url": "./",

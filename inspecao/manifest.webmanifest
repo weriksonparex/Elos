@@ -1,6 +1,6 @@
 {
- "name": "ELOS · Inspeção de Cargas — Parex",
- "short_name": "ELOS Inspeção",
+ "name": "Elos Inspeção — Parex",
+ "short_name": "Elos Inspeção",
  "lang": "pt-BR",
  "description": "Inspeção de cargas da Parex: funciona sem internet e envia quando o sinal volta.",
  "start_url": "./",
