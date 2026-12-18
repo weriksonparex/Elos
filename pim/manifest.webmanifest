@@ -1,6 +1,6 @@
 {
- "name": "PIM · Relatório fotográfico",
- "short_name": "PIM",
+ "name": "Elos Relatórios PIM",
+ "short_name": "Elos Relatórios PIM",
  "description": "Relatórios fotográficos do Pátio de Manutenção PIM, com ou sem internet.",
  "start_url": "./",
  "scope": "./",

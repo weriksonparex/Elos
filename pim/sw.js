@@ -1,6 +1,6 @@
 /* PIM · app instalado: guarda o app no aparelho para abrir sem internet.
    Os envios ao sistema (POST ao Apps Script) não passam por aqui: quem guarda o que falta enviar é a fila do app. */
-var VERSAO = '1.0.0', CACHE = 'pim-app-' + VERSAO, FONTES = 'pim-fontes';
+var VERSAO = '1.0.1', CACHE = 'pim-app-' + VERSAO, FONTES = 'pim-fontes';
 var CASCO = ['./', './index.html', './config.js', './manifest.webmanifest', './icone-192.png', './icone-512.png', './icone-apple.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CASCO); }).then(function () { return self.skipWaiting(); }));
