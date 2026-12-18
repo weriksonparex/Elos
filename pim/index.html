@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Parex PIM">
+<meta name="theme-color" content="#002D72">
+<title>Parex - Manutenção PIM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap">
+<style>
+/* Layout: coluna única de app (máx. 760px) sobre cinza institucional; cabeçalho azul com a marca; folhas (sheets) sobem de baixo no celular. */
+:root{
+  --azul:#002D72; --laranja:#FF6900; --cinza-claro:#F3F4F4; --turquesa:#3CCBDA;
+  --cinza:#75787B; --cinza2:#D9D9D6; --verde:#1B8A5A; --vermelho:#C62828; --amarelo:#E8A200;
+  --fg:#16213A; --fg2:#4D5563; --bg:#F3F4F4; --card:#FFFFFF; --line:#E3E5E8; --azul-claro:#E8EEF7;
+  --display:'Outfit', Arial, Helvetica, sans-serif;
+  --body:'Roboto', Arial, Helvetica, sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.45}
+img{max-width:100%}
+[hidden]{display:none!important}
+button{font-family:inherit;font-size:15px;cursor:pointer;color:inherit}
+input,select,textarea{font-family:inherit;font-size:16px;color:var(--fg)}
+input.up{text-transform:uppercase}
+input.up::placeholder{text-transform:none}
+:focus-visible{outline:3px solid var(--laranja);outline-offset:2px}
+
+#errbox{display:none;background:var(--vermelho);color:#fff;padding:12px 16px;font-size:13px;white-space:pre-wrap;position:relative;z-index:200}
+
+/* ---------- topo ---------- */
+.top{background:var(--azul);color:#fff;padding-top:env(safe-area-inset-top,0px)}
+.top-in{max-width:760px;margin:0 auto;padding-block:14px 16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:14px}
+.top-in img.logo{height:30px;width:auto;display:block}
+.top-t{border-left:1px solid rgba(255,255,255,.28);padding-left:14px;min-width:0}
+.top-t b{display:block;font-family:var(--display);font-weight:600;font-size:16px;letter-spacing:.2px}
+.top-t span{display:block;font-size:12px;opacity:.78;letter-spacing:.6px;text-transform:uppercase}
+.top .back{background:none;border:0;color:#fff;font-size:26px;line-height:1;padding:4px 8px 4px 0}
+
+.wrap{max-width:760px;margin:0 auto;padding-block:16px 120px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.note{background:#FFF5E6;border:1px solid #F6D3A6;color:#6B4200;border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:14px}
+.note.ok{background:#EAF6F0;border-color:#BFE3D0;color:#14593C}
+
+/* ---------- ações principais ---------- */
+.go{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.go button{border:0;border-radius:10px;padding:16px 14px;text-align:left;display:flex;flex-direction:column;gap:4px;min-height:96px}
+.go .in{background:var(--azul);color:#fff}
+.go .out{background:var(--laranja);color:#fff}
+.go b{font-family:var(--display);font-weight:600;font-size:18px}
+.go span{font-size:12.5px;opacity:.9}
+.go small{font-size:12px;font-weight:700;margin-top:auto;opacity:.95}
+
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:14px;overflow-x:auto}
+.tabs button{background:none;border:0;padding:10px 12px;font-weight:500;color:var(--fg2);border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
+.tabs button.on{color:var(--azul);border-bottom-color:var(--laranja)}
+
+h2.sec{font-family:var(--display);font-weight:600;font-size:14px;text-transform:uppercase;letter-spacing:.6px;color:var(--azul);margin:20px 0 8px;display:flex;align-items:center;gap:8px}
+h2.sec .n{background:var(--azul-claro);color:var(--azul);font-size:12px;border-radius:20px;padding:1px 8px;font-family:var(--body);font-weight:700}
+.muted{color:var(--fg2);font-size:13px}
+
+/* ---------- painel ---------- */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.kpi{background:var(--card);border-radius:8px;padding:10px 10px 9px;border-top:4px solid var(--cinza)}
+.kpi b{display:block;font-family:var(--display);font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
+.kpi span{font-size:11.5px;color:var(--fg2);line-height:1.2;display:block}
+.dist{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--cinza2);margin-bottom:14px}
+.dist i{display:block;height:100%}
+.search{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);margin-bottom:6px}
+.rowbtns{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}
+
+.list{display:flex;flex-direction:column;gap:8px}
+.card{background:var(--card);border-radius:10px;padding:10px 12px;display:flex;gap:12px;align-items:center;border:1px solid var(--line);text-align:left;width:100%;position:relative}
+.card.stripe-r{box-shadow:inset 4px 0 0 var(--vermelho)}
+.card.stripe-a{box-shadow:inset 4px 0 0 var(--amarelo)}
+.thumb{width:54px;height:54px;border-radius:6px;background:var(--cinza-claro) center/cover no-repeat;flex:0 0 54px;display:flex;align-items:center;justify-content:center;color:var(--cinza);font-size:11px}
+.cbody{min-width:0;flex:1}
+.ct{font-weight:500;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cs{font-size:12.5px;color:var(--fg2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px;align-items:center}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:20px;background:var(--cinza-claro);color:var(--fg2);letter-spacing:.2px;white-space:nowrap}
+.pill.p-aguardando{background:#ECEDEE;color:#4A4D50}
+.pill.p-manutencao{background:#FFE9D9;color:#A84400}
+.pill.p-liberado{background:var(--azul);color:#fff}
+.pill.p-entregue{background:#D8F4F7;color:#0B5C66}
+.pill.red{background:#FBE3E3;color:var(--vermelho)}
+.pill.amb{background:#FFF2CF;color:#7A5500}
+.pill.grn{background:#E2F3EA;color:var(--verde)}
+.pend{width:9px;height:9px;border-radius:50%;background:var(--amarelo);flex:0 0 9px}
+.days{font-family:var(--display);font-weight:600;text-align:right;font-variant-numeric:tabular-nums;color:var(--azul);font-size:20px;line-height:1}
+.days small{display:block;font-size:10.5px;font-family:var(--body);font-weight:500;color:var(--fg2);text-transform:uppercase;letter-spacing:.5px}
+.syncline{font-size:12.5px;color:var(--fg2);display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:-6px 0 12px}
+.syncline:empty{display:none}
+.sdot{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--cinza)}
+.sdot.ok{background:var(--verde)}.sdot.warn{background:var(--amarelo)}.sdot.run{background:var(--azul)}
+.lnk{background:none;border:0;color:var(--azul);text-decoration:underline;padding:0;font-size:12.5px}
+.osinfo{border-radius:8px;padding:9px 11px;font-size:13px;margin:-4px 0 12px;background:var(--azul-claro);color:var(--fg)}
+.osinfo.ok{background:#E2F3EA}.osinfo.warn{background:#FFF2CF;color:#5E4300}
+.empty{background:var(--card);border:1px dashed var(--cinza2);border-radius:10px;padding:18px;text-align:center;color:var(--fg2);font-size:13.5px}
+
+/* ---------- formulários ---------- */
+.f{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;min-width:0}
+.f label{font-size:11.5px;font-weight:500;color:var(--fg2);letter-spacing:.6px;text-transform:uppercase}
+.f label i{color:var(--vermelho);font-style:normal}
+.f input:not([type=checkbox]),.f select,.f textarea{width:100%;padding:11px 12px;border:1px solid #CBD0D6;border-radius:8px;background:#fff;-webkit-appearance:none;appearance:none}
+.f select{background-image:linear-gradient(45deg,transparent 50%,var(--fg2) 50%),linear-gradient(135deg,var(--fg2) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:32px}
+.f textarea{min-height:76px;resize:vertical}
+.f input[readonly]{background:var(--cinza-claro);color:var(--fg2)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.grid3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:0 12px}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border:1px solid #CBD0D6;border-radius:8px;background:#fff;margin-bottom:12px;font-size:14px}
+.chk input{width:22px;height:22px;flex:0 0 22px;margin:0;accent-color:var(--azul)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid #CBD0D6;background:#fff;border-radius:20px;padding:8px 12px;font-size:13.5px}
+.seg button.on{background:var(--azul);border-color:var(--azul);color:#fff}
+.seg button.on.warn{background:var(--amarelo);border-color:var(--amarelo);color:#3A2800}
+.seg button.on.bad{background:var(--vermelho);border-color:var(--vermelho);color:#fff}
+.box{background:var(--card);border-radius:10px;padding:14px;border:1px solid var(--line);margin-bottom:12px}
+.box h3{font-family:var(--display);font-weight:600;font-size:14px;margin:0 0 10px;color:var(--azul);text-transform:uppercase;letter-spacing:.6px}
+.hint{font-size:12.5px;color:var(--fg2);margin:-4px 0 12px}
+.recur{background:#FFF2CF;color:#5E4300;border-radius:8px;padding:9px 11px;font-size:13px;margin-bottom:12px}
+
+.btn{border:0;border-radius:8px;padding:12px 16px;font-weight:500;background:var(--azul);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.sec{background:#fff;color:var(--azul);border:1px solid #B9C4D6}
+.btn.org{background:var(--laranja)}
+.btn.red{background:#fff;color:var(--vermelho);border:1px solid #E7B4B4}
+.btn.sm{padding:8px 12px;font-size:13.5px}
+.btn.full{width:100%}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+
+/* fotos */
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.ph{position:relative;background:var(--cinza-claro);border-radius:8px;overflow:hidden}
+.ph .im{aspect-ratio:4/3;background:#ddd center/cover no-repeat;width:100%}
+@supports not (aspect-ratio:4/3){.ph .im{height:0;padding-bottom:75%}}
+.ph input{width:100%;border:0;border-top:1px solid var(--line);padding:6px 7px;font-size:13px;background:#fff}
+.sgbox{border-radius:10px;padding:9px 11px;margin:-2px 0 10px;font-size:13px;display:flex;flex-direction:column;gap:3px}.sgbox.ok{background:#EAF6EE;border:1px solid #B9E0C6;color:#1D5C33}.sgbox.no{background:#FFF6E5;border:1px solid #F2D49B;color:#7A4B00}.sgbox span{color:#3D4A5C}.sgbox .sgos{color:#7A4B00}.sgbox .lnk{border:0;background:none;color:#002D72;text-decoration:underline;padding:0;font-size:12.5px;text-align:left;cursor:pointer}.sgh{margin:-4px 0 10px}
+.pht{display:block;width:100%;border:0;border-top:1px solid var(--line);background:#F7F8FA;color:#4A5568;font-size:11.5px;padding:5px 7px;text-align:left;cursor:pointer}
+.pht.ed{display:flex;gap:4px;padding:3px;cursor:default}.pht.ed input{border:1px solid var(--line);border-radius:6px;font-size:12px;padding:4px;min-width:0;flex:1}.pht.ed button{border:0;background:#002D72;color:#fff;border-radius:6px;padding:0 9px;font-weight:700}
+.fhora{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin:2px 0 12px;background:#FAFBFC}
+.fh-l{display:flex;flex-direction:column;gap:2px;font-size:13px}.fh-l span{color:#4A5568}.fhora .lnk{border:0;background:none;color:#002D72;text-decoration:underline;padding:0;font-size:12.5px;text-align:left;cursor:pointer}
+.fh-e{width:100%}.fh-e label{display:block;font-size:12.5px;font-weight:600;margin:4px 0}.fh-e input{width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;font-size:15px}.fh-e .muted{font-size:12px;margin:6px 0}.fh-e .row{display:flex;gap:8px;justify-content:flex-end}
+.ph .x{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:16px;line-height:28px;padding:0}
+.addph{display:flex;gap:8px;margin-bottom:12px}
+.addph label{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:12px;border-radius:8px;border:1px dashed #9AA8BE;background:#fff;color:var(--azul);font-weight:500;font-size:14px;cursor:pointer;position:relative;overflow:hidden}
+.addph input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+
+/* passos */
+.steps{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}
+.steps button{flex:0 0 auto;border:0;background:var(--card);border-radius:20px;padding:7px 12px;font-size:13px;color:var(--fg2);border:1px solid var(--line);display:flex;align-items:center;gap:6px}
+.steps button b{font-family:var(--display);font-size:12px;width:20px;height:20px;border-radius:50%;background:var(--cinza-claro);display:inline-flex;align-items:center;justify-content:center;color:var(--fg2)}
+.steps button.on{background:var(--azul);color:#fff;border-color:var(--azul)}
+.steps button.on b{background:var(--laranja);color:#fff}
+.steps button.done b{background:var(--verde);color:#fff}
+.foot{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);border-top:1px solid var(--line);padding-block:10px calc(10px + env(safe-area-inset-bottom,0px));z-index:20}
+.foot-in{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;gap:10px}
+.foot-in .btn{flex:1}
+
+.summary{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.pendlist{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.pendlist li{background:#FFF7E3;border-left:4px solid var(--amarelo);padding:8px 10px;border-radius:4px;font-size:13.5px}
+.okbanner{background:#E2F3EA;color:#14593C;border-radius:8px;padding:12px;font-weight:500;margin-bottom:12px}
+
+/* assinatura */
+.sigbox{border:1px dashed #9AA8BE;border-radius:8px;background:#fff;padding:10px;display:flex;flex-direction:column;gap:6px;cursor:pointer;text-align:left;width:100%;margin-bottom:12px}
+.sigbox img{height:70px;object-fit:contain;align-self:flex-start}
+.sigbox .who{font-size:13px;color:var(--fg2)}
+.sigbox .lbl{font-weight:500;color:var(--azul);text-transform:uppercase;letter-spacing:.5px;font-size:13px}
+.sigbox.ok{border-style:solid;border-color:#BFE3D0}
+canvas#sigpad{width:100%;height:220px;background:#fff;border:1px solid #CBD0D6;border-radius:8px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;display:block}
+
+/* timeline */
+.tl{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--cinza2)}
+.tl li{position:relative;padding:0 0 10px 10px;font-size:13px}
+.tl li:before{content:'';position:absolute;left:-20px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--azul)}
+.tl li b{display:block;font-weight:500}
+.tl li span{color:var(--fg2)}
+
+/* folha */
+#sheet{position:fixed;inset:0;background:rgba(10,20,40,.5);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sh{background:var(--bg);width:100%;max-width:760px;max-height:94%;border-radius:14px 14px 0 0;display:flex;flex-direction:column;overflow:hidden}
+.sh-h{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border-bottom:1px solid var(--line);padding:12px 16px}
+.sh-h b{font-family:var(--display);font-weight:600;font-size:16px;color:var(--azul)}
+.sh-h button{border:0;background:var(--cinza-claro);border-radius:50%;width:32px;height:32px;font-size:18px;line-height:32px;padding:0}
+.sh-b{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px}
+.sh-f{display:flex;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
+.sh-f .btn{flex:1}
+@media (min-width:700px){#sheet{align-items:center}.sh{border-radius:14px;max-height:88%}}
+
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:#1d2433;color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;z-index:80;max-width:90%;text-align:center}
+
+.pickrow{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;width:100%;text-align:left}
+.pickrow input{width:22px;height:22px;accent-color:var(--azul);flex:0 0 22px}
+.pickrow.dis{opacity:.55}
+
+.preview{background:#fff;border-radius:10px;border:1px solid var(--line);overflow-x:auto;margin-bottom:14px}
+
+@media (max-width:480px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .grid3{grid-template-columns:1fr 1fr}
+  .grid3 .f:first-child{grid-column:1/-1}
+  .photos{grid-template-columns:repeat(2,1fr)}
+}
+
+/* ============ RELATÓRIO (PDF) ============ */
+#print{display:none}
+.pr{font-family:var(--body);color:#1d2433;font-size:10.5pt;background:#fff;padding:0;max-width:190mm;margin:0 auto}
+.preview .pr{padding:10px 12px;min-width:640px}
+.pr-h{background:#002D72;color:#fff;display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:4px}
+.pr-h img{height:26px;width:auto}
+.pr-h .t{flex:1;border-left:1px solid rgba(255,255,255,.3);padding-left:14px}
+.pr-h .t b{display:block;font-family:var(--display);font-weight:600;font-size:12.5pt;text-transform:uppercase;letter-spacing:.4px}
+.pr-h .t span{font-size:8.5pt;letter-spacing:.8px;text-transform:uppercase;opacity:.85}
+.pr-h .n{text-align:right;font-family:var(--display)}
+.pr-h .n b{display:block;font-size:12pt;font-weight:600}
+.pr-h .n span{font-size:8.5pt;opacity:.85}
+.pr-band{height:4px;background:#FF6900;margin:0 0 10px;border-radius:0 0 2px 2px}
+.pr-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid #D9D9D6;border-radius:4px;margin-bottom:12px}
+.pr-meta div{padding:6px 9px;border-right:1px solid #ECECEA;border-bottom:1px solid #ECECEA}
+.pr-meta div:nth-child(3n){border-right:0}
+.pr-meta label{display:block;font-size:7.5pt;text-transform:uppercase;letter-spacing:.6px;color:#75787B}
+.pr-meta span{font-size:10pt;font-weight:500}
+.pr h4{font-family:var(--display);font-weight:600;color:#002D72;font-size:11pt;text-transform:uppercase;letter-spacing:.6px;margin:14px 0 6px;padding-bottom:3px;border-bottom:2px solid #FF6900;display:flex;justify-content:space-between;align-items:baseline;break-after:avoid;page-break-after:avoid}
+.pr h4 small{font-family:var(--body);font-weight:400;font-size:8.5pt;color:#75787B;text-transform:none;letter-spacing:0}
+.pr-res{font-size:9.5pt;color:#4D5563;margin:0 0 6px}
+table.pt{width:100%;border-collapse:collapse;table-layout:fixed;font-size:9pt}
+table.pt thead{display:table-header-group}
+table.pt th{background:#002D72;color:#fff;font-weight:500;text-align:left;padding:5px 6px;font-size:7.5pt;letter-spacing:.5px;text-transform:uppercase}
+table.pt td{padding:5px 6px;border-bottom:1px solid #E6E7E8;vertical-align:top;word-wrap:break-word}
+table.pt tr:nth-child(even) td{background:#F7F8F8}
+table.pt td.num,table.pt th.num{text-align:right;font-variant-numeric:tabular-nums}
+table.pt td .sub{display:block;color:#75787B;font-size:8pt;margin-top:1px}
+table.pt tr.r td:first-child{box-shadow:inset 3px 0 0 #C62828}
+table.pt tr.a td:first-child{box-shadow:inset 3px 0 0 #E8A200}
+table.pt tr{break-inside:avoid;page-break-inside:avoid}
+.ptag{display:inline-block;font-size:7.5pt;font-weight:700;padding:1px 6px;border-radius:10px;background:#ECEDEE;color:#4A4D50;white-space:nowrap}
+table.pt .ptag{white-space:normal;line-height:1.25}
+.ptag.g{background:#E2F3EA;color:#1B8A5A}.ptag.r{background:#FBE3E3;color:#C62828}.ptag.a{background:#FFF2CF;color:#7A5500}.ptag.b{background:#E8EEF7;color:#002D72}
+.pitem{break-inside:avoid;page-break-inside:avoid;margin-bottom:10px;border:1px solid #E3E5E8;border-radius:4px;padding:8px 9px}
+.pitem .hd{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:4px}
+.pitem .hd b{font-family:var(--display);font-weight:600;color:#002D72;font-size:10.5pt}
+.pitem .inf{font-size:8.8pt;color:#4D5563;margin-bottom:6px;display:grid;grid-template-columns:1fr 1fr;gap:2px 14px}
+.pitem .inf div{min-width:0}
+.pitem .inf em{font-style:normal;color:#75787B;text-transform:uppercase;font-size:7.5pt;letter-spacing:.4px}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pgrid figure{margin:0;break-inside:avoid;page-break-inside:avoid}
+.pgrid .pi{width:100%;height:42mm;background:#F3F4F4;border-radius:3px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.pgrid .pi img{width:100%;height:100%;object-fit:cover;display:block}
+.pgrid figcaption{font-size:7.8pt;color:#4D5563;padding-top:2px;line-height:1.25}
+.pnc{border-left:4px solid #C62828;background:#FDF3F3;padding:6px 9px;margin-bottom:6px;font-size:9pt;break-inside:avoid;page-break-inside:avoid}
+.pnc.a{border-left-color:#E8A200;background:#FFF9EA}
+.pnc b{font-weight:700}
+.pobs{font-size:9.5pt;white-space:pre-wrap;border:1px solid #E3E5E8;border-radius:4px;padding:7px 9px}
+.pdecl{font-size:9pt;color:#4D5563;margin:6px 0 10px}
+.psig{display:grid;grid-template-columns:1fr 1fr;gap:18px;break-inside:avoid;page-break-inside:avoid}
+.psig div{border-top:1px solid #1d2433;padding-top:4px;font-size:9pt;text-align:center}
+.psig .img{border:0;height:22mm;display:flex;align-items:flex-end;justify-content:center;padding:0}
+.psig .img img{max-height:22mm;max-width:100%}
+.psig small{display:block;color:#75787B;font-size:7.5pt;text-transform:uppercase;letter-spacing:.4px}
+.pfoot{font-size:7.5pt;color:#75787B;display:flex;justify-content:space-between;border-top:1px solid #D9D9D6;padding-top:4px;margin-top:14px}
+
+@media print{
+  @page{size:A4;margin:11mm 10mm 14mm}
+  html,body{background:#fff}
+  body.printing #app,body.printing #sheet,body.printing #toast,body.printing #errbox{display:none!important}
+  body.printing #print{display:block}
+  .pr{max-width:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pr *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+.go3{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:-4px 0 14px}.go3 button{border:1px solid #D9CCF0;background:#F6F1FD;border-radius:12px;padding:10px 12px;text-align:left;color:#4A2A86;font:inherit;cursor:pointer}.go3 b{display:block;font-size:14px}.go3 span{font-size:12px;color:#6B5A8E}
+.pill.p-terceiro{background:#EFE6FB;color:#5B2DA3}
+.envio{text-align:center;padding:6px 2px}.env-t{font-size:17px;font-weight:700;margin:6px 0}.env-ok{width:56px;height:56px;border-radius:50%;background:#1B8A5A;color:#fff;font-size:30px;line-height:56px;margin:4px auto}
+.env-l{list-style:none;padding:0;margin:10px 0;text-align:left}.env-l li{padding:6px 0;border-bottom:1px solid var(--line,#E5E7EB);color:#555}.env-l li.ok{color:#1B8A5A}
+.env-bar{height:10px;border-radius:6px;background:#E8EBF0;overflow:hidden;margin:8px 0 12px}.env-bar i{display:block;height:100%;background:var(--azul,#002D72);transition:width .3s}
+.env-av{background:#FFF4E5;border:1px solid #FFD49A;color:#6D3A00;border-radius:10px;padding:10px;text-align:left;font-size:13.5px;margin-top:8px}.env-av2{font-weight:600;color:#6D3A00}
+.pendbox{background:#FFF4E5;border:1px solid #FFB74D;border-radius:12px;padding:10px 12px;margin:0 0 12px;color:#5A3200;font-size:13.5px}.pendbox ul{margin:6px 0;padding-left:18px}.pendbox p{margin:6px 0}
+.novo1{display:block;width:100%;text-align:left;border:1px dashed #9BB7E0;background:#F3F7FD;border-radius:12px;padding:10px 12px;margin:-4px 0 14px;color:#0B3A7E;font:inherit;cursor:pointer}.novo1 b{display:block;font-size:14px}.novo1 span{font-size:12px;color:#4D6488}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.chipb{border:1px solid var(--line,#D5DAE1);background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:13.5px;cursor:pointer}.chipb.on{background:var(--azul,#002D72);border-color:var(--azul,#002D72);color:#fff}
+.pill.p-novo{background:#E6F0FF;color:#0B3A7E}
+.semos{border-left:3px solid var(--laranja,#FF6900);background:#FFF7EF;border-radius:8px;padding:8px 10px;margin:6px 0 10px}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#002D72">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PIM">
+<link rel="apple-touch-icon" href="icone-apple.png">
+<script src="config.js"></script>
+</head>
+<body>
+<div id="errbox"></div>
+<div id="app"></div>
+<div id="sheet" hidden></div>
+<div id="toast" hidden></div>
+<div id="print"></div>
+
+<datalist id="dl-desc">
+<option value="Esmerilhadeira angular 4.1/2&quot;"><option value="Esmerilhadeira angular 7&quot;"><option value="Retificadeira"><option value="Furadeira de impacto"><option value="Furadeira de bancada"><option value="Parafusadeira / furadeira a bateria"><option value="Chave de impacto"><option value="Martelete perfurador"><option value="Martelete rompedor"><option value="Lixadeira orbital"><option value="Lixadeira angular"><option value="Serra mármore"><option value="Serra circular"><option value="Serra tico-tico"><option value="Serra sabre"><option value="Policorte"><option value="Máquina de solda inversora"><option value="Máquina de solda MIG"><option value="Soprador térmico"><option value="Lavadora de alta pressão"><option value="Aspirador de pó industrial"><option value="Talha manual de corrente"><option value="Talha de alavanca (tirfor)"><option value="Macaco hidráulico"><option value="Bomba submersível"><option value="Gerador portátil"><option value="Compressor portátil"><option value="Torquímetro"><option value="Multímetro"><option value="Alicate amperímetro"><option value="Refletor portátil"><option value="Extensão elétrica">
+</datalist>
+<datalist id="dl-marca">
+<option value="Bosch"><option value="Makita"><option value="DeWalt"><option value="Milwaukee"><option value="Metabo"><option value="Hilti"><option value="Stanley"><option value="Black+Decker"><option value="Vonder"><option value="Tramontina"><option value="Gedore"><option value="Esab"><option value="Lincoln Electric"><option value="Kärcher"><option value="WEG"><option value="Fluke"><option value="Minipa"><option value="Não identificada">
+</datalist>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- erros visíveis em vez de tela branca ---------- */
+function showErr(msg){ var b=document.getElementById('errbox'); if(!b) return; b.style.display='block'; b.textContent='Erro no app: '+msg+'\nRecarregue a página. Se persistir, exporte o backup em Ajustes.'; }
+window.onerror=function(m,src,l){ showErr(m+(l?' (linha '+l+')':'')); };
+
+var LOGO='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjEzOS40NCAzNDAuMjUgMTc4LjMzIDM5LjUxIj48ZGVmcz48Y2xpcFBhdGggaWQ9ImNsaXAtMCI+IDxwYXRoIGNsaXAtcnVsZT0ibm9uemVybyIgZD0iTSAxMzkuNDQxNDA2IDM0MC4yNDYwOTQgTCAxODIgMzQwLjI0NjA5NCBMIDE4MiAzNzkuNzUzOTA2IEwgMTM5LjQ0MTQwNiAzNzkuNzUzOTA2IFogTSAxMzkuNDQxNDA2IDM0MC4yNDYwOTQgIi8+IDwvY2xpcFBhdGg+PGNsaXBQYXRoIGlkPSJjbGlwLTEiPiA8cGF0aCBjbGlwLXJ1bGU9Im5vbnplcm8iIGQ9Ik0gMjkyIDM0NiBMIDMxNy43NzM0MzggMzQ2IEwgMzE3Ljc3MzQzOCAzNzQgTCAyOTIgMzc0IFogTSAyOTIgMzQ2ICIvPiA8L2NsaXBQYXRoPjwvZGVmcz48ZyBjbGlwLXBhdGg9InVybCgjY2xpcC0wKSI+IDxwYXRoIGZpbGwtcnVsZT0ibm9uemVybyIgZmlsbD0icmdiKDEwMCUsIDQxLjE5ODczJSwgMCUpIiBmaWxsLW9wYWNpdHk9IjEiIGQ9Ik0gMTc3LjUyMzQzOCAzNTMuMzk4NDM4IEMgMTc3LjUyMzQzOCAzNTMuNjc1NzgxIDE3Ny4zOTA2MjUgMzUzLjkzMzU5NCAxNzcuMTYwMTU2IDM1NC4wODk4NDQgTCAxNjkuNjkxNDA2IDM1OS4yMzQzNzUgQyAxNjkuMTU2MjUgMzU5LjYwMTU2MiAxNjkuMTU2MjUgMzYwLjM5NDUzMSAxNjkuNjkxNDA2IDM2MC43NjU2MjUgTCAxNzcuMTYwMTU2IDM2NS45MTAxNTYgQyAxNzcuMzkwNjI1IDM2Ni4wNjY0MDYgMTc3LjUyMzQzOCAzNjYuMzI0MjE5IDE3Ny41MjM0MzggMzY2LjYwMTU2MiBMIDE3Ny41MjM0MzggMzczLjAwNzgxMiBDIDE3Ny41MjM0MzggMzczLjMwODU5NCAxNzcuMTg3NSAzNzMuNDg0Mzc1IDE3Ni45NDE0MDYgMzczLjMxNjQwNiBMIDE2My41NjY0MDYgMzY0LjEwNTQ2OSBDIDE2My4zMTY0MDYgMzYzLjkzMzU5NCAxNjMuMTY0MDYyIDM2My42NDg0MzggMTYzLjE2NDA2MiAzNjMuMzM5ODQ0IEwgMTYzLjE2NDA2MiAzNTYuNjYwMTU2IEMgMTYzLjE2NDA2MiAzNTYuMzUxNTYyIDE2My4zMTY0MDYgMzU2LjA2NjQwNiAxNjMuNTY2NDA2IDM1NS44OTA2MjUgTCAxNzYuOTQxNDA2IDM0Ni42ODM1OTQgQyAxNzcuMTg3NSAzNDYuNTE1NjI1IDE3Ny41MjM0MzggMzQ2LjY5MTQwNiAxNzcuNTIzNDM4IDM0Ni45ODgyODEgWiBNIDE1Ny43MTQ4NDQgMzYzLjMzOTg0NCBDIDE1Ny43MTQ4NDQgMzYzLjY0ODQzOCAxNTcuNTYyNSAzNjMuOTMzNTk0IDE1Ny4zMTI1IDM2NC4xMDU0NjkgTCAxNDMuOTM3NSAzNzMuMzE2NDA2IEMgMTQzLjY5MTQwNiAzNzMuNDg0Mzc1IDE0My4zNTU0NjkgMzczLjMwODU5NCAxNDMuMzU1NDY5IDM3My4wMDc4MTIgTCAxNDMuMzU1NDY5IDM2Ni42MDE1NjIgQyAxNDMuMzU1NDY5IDM2Ni4zMjQyMTkgMTQzLjQ4ODI4MSAzNjYuMDY2NDA2IDE0My43MTQ4NDQgMzY1LjkxMDE1NiBMIDE1MS4xODc1IDM2MC43NjU2MjUgQyAxNTEuNzIyNjU2IDM2MC4zOTQ1MzEgMTUxLjcyMjY1NiAzNTkuNjA1NDY5IDE1MS4xODc1IDM1OS4yMzQzNzUgTCAxNDMuNzE0ODQ0IDM1NC4wODk4NDQgQyAxNDMuNDg4MjgxIDM1My45MzM1OTQgMTQzLjM1NTQ2OSAzNTMuNjc1NzgxIDE0My4zNTU0NjkgMzUzLjM5ODQzOCBMIDE0My4zNTU0NjkgMzQ2Ljk4ODI4MSBDIDE0My4zNTU0NjkgMzQ2LjY5MTQwNiAxNDMuNjkxNDA2IDM0Ni41MTU2MjUgMTQzLjkzNzUgMzQ2LjY4MzU5NCBMIDE1Ny4zMTI1IDM1NS44OTQ1MzEgQyAxNTcuNTYyNSAzNTYuMDY2NDA2IDE1Ny43MTQ4NDQgMzU2LjM1MTU2MiAxNTcuNzE0ODQ0IDM1Ni42NjAxNTYgWiBNIDE3Ny42Nzk2ODggMzQwLjI0NjA5NCBMIDE0My4xOTUzMTIgMzQwLjI0NjA5NCBDIDE0MS4xMjEwOTQgMzQwLjI0NjA5NCAxMzkuNDQxNDA2IDM0MS45Mjk2ODggMTM5LjQ0MTQwNiAzNDQuMDAzOTA2IEwgMTM5LjQ0MTQwNiAzNzUuOTk2MDk0IEMgMTM5LjQ0MTQwNiAzNzguMDcwMzEyIDE0MS4xMjEwOTQgMzc5Ljc1MzkwNiAxNDMuMTk1MzEyIDM3OS43NTM5MDYgTCAxNzcuNjc5Njg4IDM3OS43NTM5MDYgQyAxNzkuNzU3ODEyIDM3OS43NTM5MDYgMTgxLjQzNzUgMzc4LjA3MDMxMiAxODEuNDM3NSAzNzUuOTk2MDk0IEwgMTgxLjQzNzUgMzQ0LjAwMzkwNiBDIDE4MS40Mzc1IDM0MS45Mjk2ODggMTc5Ljc1NzgxMiAzNDAuMjQ2MDk0IDE3Ny42Nzk2ODggMzQwLjI0NjA5NCAiLz4gPC9nPiA8cGF0aCBmaWxsLXJ1bGU9Im5vbnplcm8iIGZpbGw9InJnYigxMDAlLCAxMDAlLCAxMDAlKSIgZmlsbC1vcGFjaXR5PSIxIiBkPSJNIDIwMC4yMDMxMjUgMzU5LjA3ODEyNSBDIDIwMC4yMDMxMjUgMzU5LjE3OTY4OCAyMDAuMjg1MTU2IDM1OS4yNjU2MjUgMjAwLjM5MDYyNSAzNTkuMjY1NjI1IEwgMjA0LjY0ODQzOCAzNTkuMjY1NjI1IEMgMjA1Ljc1NzgxMiAzNTkuMjY1NjI1IDIwNi42NDQ1MzEgMzU4LjkzNzUgMjA3LjMxNjQwNiAzNTguMjgxMjUgQyAyMDcuOTg4MjgxIDM1Ny42MjEwOTQgMjA4LjMyMDMxMiAzNTYuNzY1NjI1IDIwOC4zMjAzMTIgMzU1LjcwNzAzMSBDIDIwOC4zMjAzMTIgMzU0LjY1MjM0NCAyMDcuOTY0ODQ0IDM1My43OTI5NjkgMjA3LjI1NzgxMiAzNTMuMTM2NzE5IEMgMjA2LjU1MDc4MSAzNTIuNDgwNDY5IDIwNS42MTMyODEgMzUyLjE1MjM0NCAyMDQuNDUzMTI1IDM1Mi4xNTIzNDQgTCAyMDAuMzkwNjI1IDM1Mi4xNTIzNDQgQyAyMDAuMjg1MTU2IDM1Mi4xNTIzNDQgMjAwLjIwMzEyNSAzNTIuMjM0Mzc1IDIwMC4yMDMxMjUgMzUyLjMzOTg0NCBaIE0gMTkzLjk3NjU2MiAzNzMuMzQzNzUgTCAxOTMuOTc2NTYyIDM0Ni42NTYyNSBDIDE5My45NzY1NjIgMzQ2LjU1MDc4MSAxOTQuMDU4NTk0IDM0Ni40NjQ4NDQgMTk0LjE2NDA2MiAzNDYuNDY0ODQ0IEwgMjA0LjYwOTM3NSAzNDYuNDY0ODQ0IEMgMjA2LjU3MDMxMiAzNDYuNDY0ODQ0IDIwOC4zMDg1OTQgMzQ2Ljg1OTM3NSAyMDkuODI4MTI1IDM0Ny42NDg0MzggQyAyMTEuMzUxNTYyIDM0OC40MzM1OTQgMjEyLjU0Mjk2OSAzNDkuNTE1NjI1IDIxMy40MDYyNSAzNTAuODk0NTMxIEMgMjE0LjI2OTUzMSAzNTIuMjczNDM4IDIxNC43MDMxMjUgMzUzLjg3ODkwNiAyMTQuNzAzMTI1IDM1NS43MDcwMzEgQyAyMTQuNzAzMTI1IDM1Ny40ODgyODEgMjE0LjI4MTI1IDM1OS4wNzgxMjUgMjEzLjQ0NTMxMiAzNjAuNDg0Mzc1IEMgMjEyLjYwNTQ2OSAzNjEuODg2NzE5IDIxMS40NDE0MDYgMzYyLjk5MjE4OCAyMDkuOTQ1MzEyIDM2My43ODkwNjIgQyAyMDguNDQ5MjE5IDM2NC41ODk4NDQgMjA2LjczODI4MSAzNjQuOTg4MjgxIDIwNC44MDA3ODEgMzY0Ljk4ODI4MSBMIDIwMC4zOTA2MjUgMzY0Ljk4ODI4MSBDIDIwMC4yODUxNTYgMzY0Ljk4ODI4MSAyMDAuMjAzMTI1IDM2NS4wNzQyMTkgMjAwLjIwMzEyNSAzNjUuMTc1NzgxIEwgMjAwLjIwMzEyNSAzNzMuMzQzNzUgQyAyMDAuMjAzMTI1IDM3My40NDkyMTkgMjAwLjExNzE4OCAzNzMuNTM1MTU2IDIwMC4wMTE3MTkgMzczLjUzNTE1NiBMIDE5NC4xNjQwNjIgMzczLjUzNTE1NiBDIDE5NC4wNTg1OTQgMzczLjUzNTE1NiAxOTMuOTc2NTYyIDM3My40NDkyMTkgMTkzLjk3NjU2MiAzNzMuMzQzNzUgIi8+IDxwYXRoIGZpbGwtcnVsZT0ibm9uemVybyIgZmlsbD0icmdiKDEwMCUsIDEwMCUsIDEwMCUpIiBmaWxsLW9wYWNpdHk9IjEiIGQ9Ik0gMjUxLjAxOTUzMSAzNTIuMzM5ODQ0IEMgMjUxLjAxOTUzMSAzNTIuMjM0Mzc1IDI1MS4xMDU0NjkgMzUyLjE1MjM0NCAyNTEuMjEwOTM4IDM1Mi4xNTIzNDQgTCAyNTUuMTIxMDk0IDM1Mi4xNTIzNDQgQyAyNTYuMjgxMjUgMzUyLjE1MjM0NCAyNTcuMjE0ODQ0IDM1Mi40NjA5MzggMjU3LjkyMTg3NSAzNTMuMDc4MTI1IEMgMjU4LjYzMjgxMiAzNTMuNjk5MjE5IDI1OC45ODQzNzUgMzU0LjQ4NDM3NSAyNTguOTg0Mzc1IDM1NS40Mzc1IEMgMjU4Ljk4NDM3NSAzNTYuMDU0Njg4IDI1OC44MjQyMTkgMzU2LjYxNzE4OCAyNTguNTAzOTA2IDM1Ny4xMjEwOTQgQyAyNTguMTc5Njg4IDM1Ny42MjEwOTQgMjU3LjczNDM3NSAzNTguMDE1NjI1IDI1Ny4xNjc5NjkgMzU4LjI5Njg3NSBDIDI1Ni42MDE1NjIgMzU4LjU4MjAzMSAyNTUuOTU3MDMxIDM1OC43MjI2NTYgMjU1LjIzNDM3NSAzNTguNzIyNjU2IEwgMjUxLjIxMDkzOCAzNTguNzIyNjU2IEMgMjUxLjEwNTQ2OSAzNTguNzIyNjU2IDI1MS4wMTk1MzEgMzU4LjY0MDYyNSAyNTEuMDE5NTMxIDM1OC41MzUxNTYgWiBNIDI2Ni4yNzM0MzggMzczLjUzNTE1NiBDIDI2Ni40MTc5NjkgMzczLjUzNTE1NiAyNjYuNTA3ODEyIDM3My4zNzUgMjY2LjQzMzU5NCAzNzMuMjUgTCAyNjAuNDcyNjU2IDM2My4zNTU0NjkgQyAyNjAuNTExNzE5IDM2My4zMzU5MzggMjYwLjU1NDY4OCAzNjMuMzI0MjE5IDI2MC41ODk4NDQgMzYzLjMwNDY4OCBDIDI2Mi4xMjUgMzYyLjU0Njg3NSAyNjMuMzMyMDMxIDM2MS40ODQzNzUgMjY0LjIwNzAzMSAzNjAuMTE3MTg4IEMgMjY1LjA4MjAzMSAzNTguNzUgMjY1LjUxOTUzMSAzNTcuMTkxNDA2IDI2NS41MTk1MzEgMzU1LjQzNzUgQyAyNjUuNTE5NTMxIDM1My42ODM1OTQgMjY1LjA4OTg0NCAzNTIuMTMyODEyIDI2NC4yMjY1NjIgMzUwLjc3NzM0NCBDIDI2My4zNjMyODEgMzQ5LjQyNTc4MSAyNjIuMTcxODc1IDM0OC4zNjcxODggMjYwLjY0ODQzOCAzNDcuNjA5Mzc1IEMgMjU5LjEyODkwNiAzNDYuODQ3NjU2IDI1Ny4zODY3MTkgMzQ2LjQ2NDg0NCAyNTUuNDI5Njg4IDM0Ni40NjQ4NDQgTCAyNDQuOTg0Mzc1IDM0Ni40NjQ4NDQgQyAyNDQuODc4OTA2IDM0Ni40NjQ4NDQgMjQ0Ljc5Njg3NSAzNDYuNTUwNzgxIDI0NC43OTY4NzUgMzQ2LjY1NjI1IEwgMjQ0Ljc5Njg3NSAzNzMuMzQzNzUgQyAyNDQuNzk2ODc1IDM3My40NDkyMTkgMjQ0Ljg3ODkwNiAzNzMuNTM1MTU2IDI0NC45ODQzNzUgMzczLjUzNTE1NiBMIDI1MC44MzIwMzEgMzczLjUzNTE1NiBDIDI1MC45Mzc1IDM3My41MzUxNTYgMjUxLjAxOTUzMSAzNzMuNDQ5MjE5IDI1MS4wMTk1MzEgMzczLjM0Mzc1IEwgMjUxLjAxOTUzMSAzNjQuNjMyODEyIEMgMjUxLjAxOTUzMSAzNjQuNTMxMjUgMjUxLjEwNTQ2OSAzNjQuNDQ1MzEyIDI1MS4yMTA5MzggMzY0LjQ0NTMxMiBMIDI1NC4yMTQ4NDQgMzY0LjQ0NTMxMiBDIDI1NC4yODEyNSAzNjQuNDQ1MzEyIDI1NC4zNDc2NTYgMzY0LjQ4NDM3NSAyNTQuMzc4OTA2IDM2NC41NDI5NjkgTCAyNTkuMzgyODEyIDM3My4zNDM3NSBDIDI1OS40NDkyMTkgMzczLjQ2MDkzOCAyNTkuNTcwMzEyIDM3My41MzUxNTYgMjU5LjcwNzAzMSAzNzMuNTM1MTU2IFogTSAyNjYuMjczNDM4IDM3My41MzUxNTYgIi8+IDxwYXRoIGZpbGwtcnVsZT0ibm9uemVybyIgZmlsbD0icmdiKDEwMCUsIDEwMCUsIDEwMCUpIiBmaWxsLW9wYWNpdHk9IjEiIGQ9Ik0gMjcwLjcxMDkzOCAzNzMuMzQzNzUgTCAyNzAuNzEwOTM4IDM0Ni42NTYyNSBDIDI3MC43MTA5MzggMzQ2LjU1MDc4MSAyNzAuNzk2ODc1IDM0Ni40NjQ4NDQgMjcwLjkwMjM0NCAzNDYuNDY0ODQ0IEwgMjg4LjE1NjI1IDM0Ni40NjQ4NDQgQyAyODguMjYxNzE5IDM0Ni40NjQ4NDQgMjg4LjM0Mzc1IDM0Ni41NTA3ODEgMjg4LjM0Mzc1IDM0Ni42NTYyNSBMIDI4OC4zNDM3NSAzNTIgQyAyODguMzQzNzUgMzUyLjEwNTQ2OSAyODguMjYxNzE5IDM1Mi4xOTE0MDYgMjg4LjE1NjI1IDM1Mi4xOTE0MDYgTCAyNzcuMTI1IDM1Mi4xOTE0MDYgQyAyNzcuMDIzNDM4IDM1Mi4xOTE0MDYgMjc2LjkzNzUgMzUyLjI3MzQzOCAyNzYuOTM3NSAzNTIuMzc1IEwgMjc2LjkzNzUgMzU2Ljk0OTIxOSBDIDI3Ni45Mzc1IDM1Ny4wNTQ2ODggMjc3LjAyMzQzOCAzNTcuMTQwNjI1IDI3Ny4xMjUgMzU3LjE0MDYyNSBMIDI4Ni4zMDA3ODEgMzU3LjE0MDYyNSBDIDI4Ni40MDYyNSAzNTcuMTQwNjI1IDI4Ni40ODgyODEgMzU3LjIyMjY1NiAyODYuNDg4MjgxIDM1Ny4zMjgxMjUgTCAyODYuNDg4MjgxIDM2Mi40ODA0NjkgQyAyODYuNDg4MjgxIDM2Mi41ODIwMzEgMjg2LjQwNjI1IDM2Mi42Njc5NjkgMjg2LjMwMDc4MSAzNjIuNjY3OTY5IEwgMjc3LjEyNSAzNjIuNjY3OTY5IEMgMjc3LjAyMzQzOCAzNjIuNjY3OTY5IDI3Ni45Mzc1IDM2Mi43NTM5MDYgMjc2LjkzNzUgMzYyLjg1NTQ2OSBMIDI3Ni45Mzc1IDM2Ny42MjEwOTQgQyAyNzYuOTM3NSAzNjcuNzI2NTYyIDI3Ny4wMjM0MzggMzY3LjgxMjUgMjc3LjEyNSAzNjcuODEyNSBMIDI4OC4zNTE1NjIgMzY3LjgxMjUgQyAyODguNDUzMTI1IDM2Ny44MTI1IDI4OC41MzkwNjIgMzY3Ljg5NDUzMSAyODguNTM5MDYyIDM2OCBMIDI4OC41MzkwNjIgMzczLjM0Mzc1IEMgMjg4LjUzOTA2MiAzNzMuNDQ5MjE5IDI4OC40NTMxMjUgMzczLjUzNTE1NiAyODguMzUxNTYyIDM3My41MzUxNTYgTCAyNzAuOTAyMzQ0IDM3My41MzUxNTYgQyAyNzAuNzk2ODc1IDM3My41MzUxNTYgMjcwLjcxMDkzOCAzNzMuNDQ5MjE5IDI3MC43MTA5MzggMzczLjM0Mzc1ICIvPiA8ZyBjbGlwLXBhdGg9InVybCgjY2xpcC0xKSI+IDxwYXRoIGZpbGwtcnVsZT0ibm9uemVybyIgZmlsbD0icmdiKDEwMCUsIDEwMCUsIDEwMCUpIiBmaWxsLW9wYWNpdHk9IjEiIGQ9Ik0gMzE3LjUzMTI1IDM0Ni40NjQ4NDQgTCAzMTEgMzQ2LjQ2NDg0NCBDIDMxMC44NzUgMzQ2LjQ2NDg0NCAzMTAuNzYxNzE5IDM0Ni41MjczNDQgMzEwLjY5MTQwNiAzNDYuNjI4OTA2IEwgMzA1Ljc5Mjk2OSAzNTMuNzQyMTg4IEMgMzA1LjQyMTg3NSAzNTQuMjc3MzQ0IDMwNC42Mjg5MDYgMzU0LjI3NzM0NCAzMDQuMjYxNzE5IDM1My43NDIxODggTCAyOTkuMzYzMjgxIDM0Ni42Mjg5MDYgQyAyOTkuMjkyOTY5IDM0Ni41MjczNDQgMjk5LjE3OTY4OCAzNDYuNDY0ODQ0IDI5OS4wNTQ2ODggMzQ2LjQ2NDg0NCBMIDI5Mi41MjM0MzggMzQ2LjQ2NDg0NCBDIDI5Mi4zNzEwOTQgMzQ2LjQ2NDg0NCAyOTIuMjgxMjUgMzQ2LjYzNjcxOSAyOTIuMzY3MTg4IDM0Ni43NjE3MTkgTCAzMDEuNDEwMTU2IDM1OS44OTQ1MzEgQyAzMDEuNDUzMTI1IDM1OS45NTcwMzEgMzAxLjQ1MzEyNSAzNjAuMDQyOTY5IDMwMS40MTAxNTYgMzYwLjEwNTQ2OSBMIDI5Mi4zNjcxODggMzczLjIzODI4MSBDIDI5Mi4yODEyNSAzNzMuMzYzMjgxIDI5Mi4zNzEwOTQgMzczLjUzNTE1NiAyOTIuNTIzNDM4IDM3My41MzUxNTYgTCAyOTkuMDU0Njg4IDM3My41MzUxNTYgQyAyOTkuMTc5Njg4IDM3My41MzUxNTYgMjk5LjI5Mjk2OSAzNzMuNDcyNjU2IDI5OS4zNjMyODEgMzczLjM3MTA5NCBMIDMwNC4yNjE3MTkgMzY2LjI1NzgxMiBDIDMwNC42Mjg5MDYgMzY1LjcxODc1IDMwNS40MjE4NzUgMzY1LjcxODc1IDMwNS43OTI5NjkgMzY2LjI1NzgxMiBMIDMxMC42OTE0MDYgMzczLjM3MTA5NCBDIDMxMC43NjE3MTkgMzczLjQ3MjY1NiAzMTAuODc1IDM3My41MzUxNTYgMzExIDM3My41MzUxNTYgTCAzMTcuNTMxMjUgMzczLjUzNTE1NiBDIDMxNy42ODM1OTQgMzczLjUzNTE1NiAzMTcuNzczNDM4IDM3My4zNjMyODEgMzE3LjY4MzU5NCAzNzMuMjM4MjgxIEwgMzA4LjY0NDUzMSAzNjAuMTA1NDY5IEMgMzA4LjU5NzY1NiAzNjAuMDQyOTY5IDMwOC41OTc2NTYgMzU5Ljk1NzAzMSAzMDguNjQ0NTMxIDM1OS44OTQ1MzEgTCAzMTcuNjgzNTk0IDM0Ni43NjE3MTkgQyAzMTcuNzczNDM4IDM0Ni42MzY3MTkgMzE3LjY4MzU5NCAzNDYuNDY0ODQ0IDMxNy41MzEyNSAzNDYuNDY0ODQ0ICIvPiA8L2c+IDxwYXRoIGZpbGwtcnVsZT0ibm9uemVybyIgZmlsbD0icmdiKDEwMCUsIDEwMCUsIDEwMCUpIiBmaWxsLW9wYWNpdHk9IjEiIGQ9Ik0gMjI0Ljg4NjcxOSAzNjIuNjQ0NTMxIEwgMjI3LjkwNjI1IDM1NC41ODIwMzEgQyAyMjcuOTY0ODQ0IDM1NC40MTc5NjkgMjI4LjE5NTMxMiAzNTQuNDE3OTY5IDIyOC4yNTc4MTIgMzU0LjU4MjAzMSBMIDIzMS4yNzczNDQgMzYyLjY0NDUzMSBDIDIzMS4zMjAzMTIgMzYyLjc2OTUzMSAyMzEuMjMwNDY5IDM2Mi44OTg0MzggMjMxLjEwMTU2MiAzNjIuODk4NDM4IEwgMjI1LjA2MjUgMzYyLjg5ODQzOCBDIDIyNC45MzM1OTQgMzYyLjg5ODQzOCAyMjQuODM5ODQ0IDM2Mi43Njk1MzEgMjI0Ljg4NjcxOSAzNjIuNjQ0NTMxIE0gMjMxLjI3NzM0NCAzNDYuNDY0ODQ0IEwgMjI0Ljg4MjgxMiAzNDYuNDY0ODQ0IEMgMjI0LjgwODU5NCAzNDYuNDY0ODQ0IDIyNC43MzgyODEgMzQ2LjUxNTYyNSAyMjQuNzEwOTM4IDM0Ni41ODU5MzggTCAyMTQuMzM5ODQ0IDM3My4yNzczNDQgQyAyMTQuMjg5MDYyIDM3My40MDIzNDQgMjE0LjM4MjgxMiAzNzMuNTM1MTU2IDIxNC41MTU2MjUgMzczLjUzNTE1NiBMIDIyMC42ODM1OTQgMzczLjUzNTE1NiBDIDIyMC43NjE3MTkgMzczLjUzNTE1NiAyMjAuODMyMDMxIDM3My40ODQzNzUgMjIwLjg1OTM3NSAzNzMuNDEwMTU2IEwgMjIyLjY5MTQwNiAzNjguNTExNzE5IEMgMjIyLjcxODc1IDM2OC40Mzc1IDIyMi43ODkwNjIgMzY4LjM5MDYyNSAyMjIuODY3MTg4IDM2OC4zOTA2MjUgTCAyMzMuMjk2ODc1IDM2OC4zOTA2MjUgQyAyMzMuMzc1IDM2OC4zOTA2MjUgMjMzLjQ0NTMxMiAzNjguNDM3NSAyMzMuNDcyNjU2IDM2OC41MTE3MTkgTCAyMzUuMzA0Njg4IDM3My40MTAxNTYgQyAyMzUuMzMyMDMxIDM3My40ODQzNzUgMjM1LjQwMjM0NCAzNzMuNTM1MTU2IDIzNS40ODA0NjkgMzczLjUzNTE1NiBMIDI0MS42NDg0MzggMzczLjUzNTE1NiBDIDI0MS43ODEyNSAzNzMuNTM1MTU2IDI0MS44NzEwOTQgMzczLjQwMjM0NCAyNDEuODI0MjE5IDM3My4yNzczNDQgTCAyMzEuNDUzMTI1IDM0Ni41ODU5MzggQyAyMzEuNDI1NzgxIDM0Ni41MTU2MjUgMjMxLjM1NTQ2OSAzNDYuNDY0ODQ0IDIzMS4yNzczNDQgMzQ2LjQ2NDg0NCAiLz4gPC9zdmc+';
+var VERSAO='rev 10.3 · sistema';
+
+/* ---------- utilidades ---------- */
+function $(s){ return document.querySelector(s); }
+function esc(s){ if(s===undefined||s===null) return ''; return String(s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function uid(p){ return (p||'')+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function pad(n){ return (n<10?'0':'')+n; }
+function nowLocal(){ var d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes()); }
+function toDate(v){ if(!v) return null; if(typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)) v+='T00:00'; var d=new Date(v); return isNaN(d.getTime())?null:d; }   // só data = meia-noite local (não UTC)
+function fmtDT(v){ var d=toDate(v); if(!d) return '—'; return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes()); }
+function fmtD(v){ var d=toDate(v); if(!d) return '—'; return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear(); }
+function dtLocal(v){ var d=toDate(v); if(!d) return ''; return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes()); }   // formato do campo data e hora
+function capFoto(lbl,p){ return lbl+(p&&p.t?' · '+fmtDT(p.t):'')+(p&&p.leg?' — '+esc(p.leg):''); }   // legenda da foto no relatório: nº · horário — legenda
+function isoDay(v){ var d=toDate(v)||new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function daysBetween(a,b){ var d1=toDate(a), d2=toDate(b)||new Date(); if(!d1) return 0; return Math.max(0,Math.floor((d2-d1)/86400000)); }
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function getP(o,p){ var k=p.split('.'); for(var i=0;i<k.length;i++){ if(o===undefined||o===null) return undefined; o=o[k[i]]; } return o; }
+function setP(o,p,v){ var k=p.split('.'); for(var i=0;i<k.length-1;i++){ if(!o[k[i]]||typeof o[k[i]]!=='object') o[k[i]]={}; o=o[k[i]]; } o[k[k.length-1]]=v; }
+function toast(m){ var t=$('#toast'); t.textContent=m; t.hidden=false; clearTimeout(toast._t); toast._t=setTimeout(function(){ t.hidden=true; },2600); }
+function up(s){ return s===undefined||s===null?'':String(s).replace(/\s+/g,' ').trim().toLocaleUpperCase('pt-BR'); }
+/* Padrão de escrita: códigos em MAIÚSCULAS, nomes de pessoas com inicial maiúscula em cada nome, demais respostas com a 1ª letra maiúscula */
+var UPF={matricula:1,matConf:1,modelo:1,patrimonio:1,serie:1,os:1};
+var NMF={almox:1,conferente:1,avisoPara:1,tecnico:1,nome:1};
+var CPF={descricao:1,marca:1,acessorios:1,defeito:1,avaria:1,motivo:1,obs:1,servico:1,origem:1,leg:1};
+var PART={da:1,de:1,'do':1,das:1,dos:1,e:1,di:1,du:1};
+function nome(s){
+  s=s===undefined||s===null?'':String(s).replace(/\s+/g,' ').trim().toLocaleLowerCase('pt-BR');
+  return s.split(' ').map(function(w,i){ if(i>0&&PART[w]) return w; return w.split('-').map(function(p){ return p.charAt(0).toLocaleUpperCase('pt-BR')+p.slice(1); }).join('-'); }).join(' ');
+}
+function cap(s){ s=s===undefined||s===null?'':String(s).replace(/[ \t]+/g,' ').trim(); return s.charAt(0).toLocaleUpperCase('pt-BR')+s.slice(1); }
+function normField(k,v){ if(typeof v!=='string') return v; if(UPF[k]) return up(v); if(NMF[k]) return nome(v); if(CPF[k]) return cap(v); return v; }
+function normObj(o){ var n={}; for(var k in o){ if(Object.prototype.hasOwnProperty.call(o,k)) n[k]=normField(k,o[k]); } return n; }
+function normRep(r){
+  var n=normObj(r);
+  n.itens=(r.itens||[]).map(function(it){ var x=normObj(it); x.fotos=(it.fotos||[]).map(normObj); return x; });
+  n.fotos=(r.fotos||[]).map(normObj);
+  n.assAlmox=r.assAlmox?normObj(r.assAlmox):null; n.assConf=r.assConf?normObj(r.assConf):null;
+  return n;
+}
+function vals(o){ return Object.keys(o).map(function(k){ return o[k]; }); }
+function plural(n,s,p){ return n+' '+(n===1?s:p); }
+
+/* ---------- vocabulário ---------- */
+var UNS=['UN','PÇ','CJ','JG','PAR','CX','KIT'];
+var COND_E=['Sem avaria aparente','Avaria leve','Avaria grave','Incompleto / falta acessório'];
+var SIT_E=['Liberado para manutenção','Recusado — devolver ao almoxarifado'];
+var TESTE_S=['Aprovado','Aprovado com restrição','Não aplicável'];
+var SIT_S=['Reparado — operacional','Reparado com restrição','Sem reparo — indicar baixa (FO-012-020)','Sem reparo — devolvido no estado'];
+/* equipamento novo que chega direto para preparação (TAG, plugue…) e sai só com o relatório de saída */
+var SIT_NOVO=['Novo — pronto para uso','Novo — com restrição'];
+var SERV_NOVO=['Colocação de TAG','Instalação de plugue','Identificação / etiquetas','Montagem / acessórios','Outro'];
+function sitOk(s){ return s===SIT_S[0]||s===SIT_NOVO[0]; }
+function sitRestr(s){ return s===SIT_S[1]||s===SIT_NOVO[1]; }
+var ST={
+  aguardando:{lbl:'Aguardando manutenção', curto:'Aguardando', cor:'#75787B'},
+  manutencao:{lbl:'Em manutenção', curto:'Em manutenção', cor:'#FF6900'},
+  terceiro:{lbl:'Em manutenção no terceiro', curto:'No terceiro', cor:'#7B3FC4'},
+  liberado:{lbl:'Liberado · aguardando coleta', curto:'Liberado p/ coleta', cor:'#002D72'},
+  entregue:{lbl:'Devolvido ao almoxarifado', curto:'Devolvido', cor:'#3CCBDA'}
+};
+var ORD=['aguardando','manutencao','terceiro','liberado'];
+/* tipos de relatório: E entrada (almoxarifado → PIM) · T envio ao terceiro · R retorno do terceiro · S saída final (PIM → almoxarifado) */
+var TIPO_REL={E:{nome:'Entrada',lbl:'Entrada para manutenção',pill:'p-liberado',arq:'Entrada'},T:{nome:'Envio a terceiro',lbl:'Saída para manutenção em terceiro',pill:'p-terceiro',arq:'EnvioTerceiro'},
+  R:{nome:'Retorno de terceiro',lbl:'Retorno da manutenção em terceiro',pill:'p-terceiro',arq:'RetornoTerceiro'},S:{nome:'Saída',lbl:'Saída para o almoxarifado',pill:'p-manutencao',arq:'Saida'}};
+function nomeTipo(t){ return (TIPO_REL[t]||TIPO_REL.S).nome; }
+var SIT_R=['Reparado pelo terceiro','Reparado com restrição','Sem reparo — devolvido pelo terceiro'];
+var DESTINOS=['Manutenção interna','Manutenção em terceiro'];
+function rotAlmox(tipo){ return {E:'Almoxarife que entregou',S:'Almoxarife que coletou',T:'Quem retirou (terceiro)',R:'Quem entregou (terceiro)'}[tipo]; }
+function rotAssA(tipo){ return {E:'Almoxarife (entregou)',S:'Almoxarife (coletou)',T:'Terceiro (retirou)',R:'Terceiro (entregou)'}[tipo]; }
+function rotAssC(tipo){ return {E:'Conferente recebimento',S:'Conferente recebimento',T:'Responsável do PIM (enviou)',R:'Responsável do PIM (recebeu)'}[tipo]; }
+
+/* ---------- armazenamento em cascata: IndexedDB → localStorage → memória ---------- */
+var DB={reports:{},equip:{},meta:{}};
+var Store={mode:'carregando',idb:null};
+var STORES=['reports','equip','meta'];
+
+function storeInit(cb){
+  var done=false;
+  function fin(m){ if(done) return; done=true; Store.mode=m; cb(); }
+  function tryLS(){
+    if(done) return;
+    try{
+      localStorage.setItem('__pim','1'); localStorage.removeItem('__pim');
+      STORES.forEach(function(n){ var v=localStorage.getItem('pim_'+n); if(v) DB[n]=JSON.parse(v)||{}; });
+      fin('ls');
+    }catch(e){ fin('mem'); }
+  }
+  if(window.PIM_DEMO){ fin('mem'); return; }
+  var to=setTimeout(function(){ tryLS(); },3000);
+  try{
+    if(!window.indexedDB){ clearTimeout(to); return tryLS(); }
+    var rq=indexedDB.open('parex_pim',1);
+    rq.onupgradeneeded=function(){ var d=rq.result; STORES.forEach(function(n){ if(!d.objectStoreNames.contains(n)) d.createObjectStore(n,{keyPath:'id'}); }); };
+    rq.onsuccess=function(){
+      if(done) return;
+      var d=rq.result, left=STORES.length, ok=true;
+      try{
+        var tx=d.transaction(STORES,'readonly');
+        STORES.forEach(function(n){
+          var g=tx.objectStore(n).getAll();
+          g.onsuccess=function(){ (g.result||[]).forEach(function(o){ DB[n][o.id]=o; }); if(--left===0 && ok){ clearTimeout(to); Store.idb=d; fin('idb'); } };
+          g.onerror=function(){ ok=false; clearTimeout(to); tryLS(); };
+        });
+      }catch(e){ clearTimeout(to); tryLS(); }
+    };
+    rq.onerror=function(){ clearTimeout(to); tryLS(); };
+    rq.onblocked=function(){ clearTimeout(to); tryLS(); };
+  }catch(e){ clearTimeout(to); tryLS(); }
+}
+function persist(store,obj){
+  DB[store][obj.id]=obj;
+  if(Store.mode==='idb'&&Store.idb){
+    try{ var tx=Store.idb.transaction(store,'readwrite'); tx.objectStore(store).put(obj); tx.onerror=function(){ toast('Não foi possível salvar no aparelho.'); }; }catch(e){ toast('Não foi possível salvar no aparelho.'); }
+  } else if(Store.mode==='ls'){
+    try{ localStorage.setItem('pim_'+store,JSON.stringify(DB[store])); }
+    catch(e){
+      var liberou=store==='reports'?liberarEspaco():0;
+      try{ if(liberou) { localStorage.setItem('pim_'+store,JSON.stringify(DB[store])); return; } }catch(e2){}
+      Store.cheio=true; toast('Sem espaço no aparelho: NÃO feche o app até o envio terminar (Ajustes › Envio).');
+    }
+  }
+}
+function remove(store,id){
+  delete DB[store][id];
+  if(Store.mode==='idb'&&Store.idb){ try{ Store.idb.transaction(store,'readwrite').objectStore(store)['delete'](id); }catch(e){} }
+  else if(Store.mode==='ls'){ try{ localStorage.setItem('pim_'+store,JSON.stringify(DB[store])); }catch(e){} }
+}
+/* ---------- conexão com o sistema ----------
+   Dentro do Apps Script o app chama o servidor por google.script.run.
+   Publicado fora (https + Tela de Início, o jeito que salva de verdade no iPhone), chama o /exec por POST.
+   Tudo que vai ao servidor passa por uma fila guardada no aparelho: sem sinal, espera; voltou o sinal, envia. */
+var GAS=!!(window.google&&google.script&&google.script.run);
+function urlSistema(){ return GAS?'':String(cfg().urlSistema||window.PIM_SISTEMA||'').trim(); }   // PIM_SISTEMA: endereço que vem no config.js do app instalado
+function temServidor(){ return GAS||/^https:\/\/|^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(urlSistema()); }
+function srv(fn,arg){
+  return new Promise(function(ok,fail){
+    if(GAS){
+      google.script.run.withSuccessHandler(ok).withFailureHandler(function(e){ fail(new Error(e&&e.message||String(e))); })[fn](arg);
+      return;
+    }
+    var u=urlSistema(); if(!u){ fail(new Error('Endereço do sistema não configurado.')); return; }
+    if(!window.fetch){ fail(new Error('Navegador sem suporte a envio.')); return; }
+    fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,arg:arg})})
+      .then(function(r){ return r.json(); })
+      .then(function(j){ if(j&&j.ok) ok(j.r); else fail(new Error((j&&j.erro)||'Resposta inválida do sistema.')); })
+      .catch(function(e){ fail(new Error('Sem conexão com o sistema.')); });
+  });
+}
+var Sync={rodando:false,erro:'',ultimo:'',puxado:'',t:null};
+function fila(){ if(!DB.meta.fila) DB.meta.fila={id:'fila',jobs:[]}; return DB.meta.fila; }
+function enfileirar(k,id){
+  var f=fila(), r=k==='rep'?DB.reports[id]:null;
+  f.jobs=f.jobs.filter(function(j){ return !(j.k===k&&j.id===id); });
+  f.jobs.push({k:k,id:id,t:new Date().toISOString(),num:r?r.numero:'',tipo:r?r.tipo:''});
+  persist('meta',f); processarFila();
+}
+// espera antes de tentar de novo um envio que falhou: 1, 2, 4, 8… até 30 min (os outros envios seguem)
+function esperaFalha(tent){ return Math.min(30,Math.pow(2,Math.max(0,(tent||1)-1)))*60000; }
+// erros que não se resolvem tentando de novo: a foto é marcada como perdida e o resto do relatório segue
+function erroDefinitivo(msg){ return /sem conteúdo|formato de imagem inválido|foto vazia/i.test(String(msg||'')); }
+// avisa o painel de um problema que o celular não consegue resolver sozinho (aparece no Controle)
+function avisarSistema(o){ if(!temServidor()) return; o.aparelho=(navigator.userAgent||'').slice(0,120); o.armazenamento=Store.mode; srv('avisoApp',o).then(function(){},function(){}); }
+function pendentesDe(eqId){
+  return fila().jobs.some(function(j){
+    if(j.k==='eq') return j.id===eqId;
+    var r=DB.reports[j.id]; return !!(r&&r.itens.some(function(i){ return i.eqId===eqId; }));
+  });
+}
+function processarFila(){
+  if(Sync.rodando||!temServidor()) return;
+  var f=fila(), agora=Date.now();
+  if(navigator.onLine===false){ Sync.erro='Sem internet'; syncBadge(); return; }   // sem internet não gasta tentativa: o evento online dispara o envio
+  var job=null; for(var i=0;i<f.jobs.length;i++){ if(!f.jobs[i].ate||f.jobs[i].ate<agora){ job=f.jobs[i]; break; } }
+  if(!job){ if(f.jobs.length){ clearTimeout(Sync.t); Sync.t=setTimeout(processarFila,30000); } return; }
+  Sync.rodando=true; syncBadge();
+  (job.k==='rep'?enviarRelatorio(job.id):enviarEquip(job.id)).then(function(res){
+    Sync.rodando=false; Sync.erro=''; Sync.ultimo=new Date().toISOString();
+    var idx=f.jobs.indexOf(job);
+    if(res&&res.adiar){ job.ate=Date.now()+60000; job.tent=(job.tent||0)+1; }
+    else if(idx>=0) f.jobs.splice(idx,1);
+    persist('meta',f); progEnvio();
+    if(!f.jobs.length) puxarEstado(true);
+    setTimeout(processarFila,50);
+  },function(err){
+    Sync.rodando=false; Sync.erro=err.message; job.tent=(job.tent||0)+1; job.ate=Date.now()+esperaFalha(job.tent); job.erro=err.message;
+    persist('meta',f); syncBadge(); progEnvio();
+    if(job.tent===3&&job.k==='rep') avisarSistema({tipo:'falha',numero:job.num,id:job.id,msg:err.message,tent:job.tent});
+    // não trava a fila: o próximo envio segue já; este volta depois da espera
+    setTimeout(processarFila,300);
+  });
+}
+function fotosDoRel(r){
+  var out=[], tipo=({E:'entrada',S:'saida',T:'envio',R:'retorno'})[r.tipo]||'saida';
+  r.itens.forEach(function(it){ (it.fotos||[]).forEach(function(p){ out.push({p:p,itemId:it.id,eqId:it.eqId||'',tipo:tipo}); }); });
+  (r.fotos||[]).forEach(function(p){ out.push({p:p,itemId:'',eqId:'',tipo:'geral'}); });
+  if(r.assAlmox&&r.assAlmox.img){ if(!r.assAlmox.id) r.assAlmox.id='sig_'+r.id+'_almox'; out.push({p:r.assAlmox,itemId:'',eqId:'',tipo:'assinatura'}); }
+  if(r.assConf&&r.assConf.img){ if(!r.assConf.id) r.assConf.id='sig_'+r.id+'_conf'; out.push({p:r.assConf,itemId:'',eqId:'',tipo:'assinatura'}); }
+  return out;
+}
+function payloadRel(r){
+  var pl=JSON.parse(JSON.stringify(r,function(k,v){ return (k==='src'||k==='img'||k==='drv')?undefined:v; }));
+  pl.resumo=resumo(r);
+  return pl;
+}
+function enviarRelatorio(id){
+  var r=DB.reports[id];
+  if(!r){
+    // o aparelho perdeu o relatório antes de enviar (armazenamento apagado ou cheio): avisa o painel em vez de sumir calado
+    var jb=fila().jobs.filter(function(j){ return j.k==='rep'&&j.id===id; })[0];
+    return srv('avisoApp',{tipo:'perdido',id:id,numero:jb&&jb.num||'',armazenamento:Store.mode,aparelho:(navigator.userAgent||'').slice(0,120)}).then(function(){ return undefined; });
+  }
+  fotosDoRel(r); // garante id das assinaturas antes de mandar os dados
+  var passo1=r.syncRel?Promise.resolve({numero:r.numero}):srv('salvarRelatorio',payloadRel(r));
+  return passo1.then(function(res){
+    if(res&&res.numero&&res.numero!==r.numero){
+      // dois aparelhos sem sinal geraram o mesmo número: o sistema deu outro e avisa
+      r.numeroAntigo=r.numero; r.numero=res.numero;
+      vals(DB.equip).forEach(function(e){ if(e.entradaId===r.id){ e.entradaNum=r.numero; persist('equip',e); } if(e.saidaId===r.id){ e.saidaNum=r.numero; persist('equip',e); } });
+      toast('O relatório '+r.numeroAntigo+' recebeu o número '+r.numero+' no sistema.');
+    }
+    r.syncRel=true; persist('reports',r);
+    var todas=fotosDoRel(r), fotos=todas.filter(function(f){ return !f.p.drv; });
+    Sync.prog={rid:r.id,num:r.numero,total:todas.length,feitas:todas.length-fotos.length,rel:true}; progEnvio();
+    return fotos.reduce(function(pr,f){
+      return pr.then(function(){
+        var dado=f.p.src||f.p.img;
+        if(!dado){ f.p.drv='erro'; f.p.erro='a foto não estava mais no aparelho'; r.fotosPerdidas=(r.fotosPerdidas||0)+1; persist('reports',r); Sync.prog.feitas++; progEnvio(); return; }
+        return srv('salvarFoto',{id:f.p.id,repId:r.id,numero:r.numero,itemId:f.itemId,eqId:f.eqId,tipo:f.tipo,leg:f.p.leg||f.p.nome||'',t:f.p.t||'',data:dado})
+          .then(function(x){ f.p.drv=(x&&x.arquivo)||'ok'; persist('reports',r); Sync.prog.feitas++; progEnvio(); },
+                function(e){ if(!erroDefinitivo(e.message)) throw e; f.p.drv='erro'; f.p.erro=e.message; r.fotosPerdidas=(r.fotosPerdidas||0)+1; persist('reports',r); Sync.prog.feitas++; progEnvio(); });
+      });
+    },Promise.resolve());
+  }).then(function(){
+    r.sync='ok'; persist('reports',r);
+    if(r.fotosPerdidas) avisarSistema({tipo:'fotos',numero:r.numero,id:r.id,perdidas:r.fotosPerdidas,msg:'fotos que não puderam ser enviadas'});
+    Sync.prog={rid:r.id,num:r.numero,total:Sync.prog?Sync.prog.total:0,feitas:Sync.prog?Sync.prog.total:0,rel:true,fim:true}; progEnvio();
+    if(Store.mode==='ls') liberarEspaco();
+  });
+}
+/* Modo reduzido (~5 MB): depois que o relatório inteiro está no sistema, tira as fotos do aparelho para caber o próximo.
+   O relatório completo continua no painel (e o PDF já foi gerado na hora). */
+function liberarEspaco(){
+  var n=0;
+  vals(DB.reports).forEach(function(r){
+    if(r.sync!=='ok') return;
+    fotosDoRel(r).forEach(function(f){ if(f.p.drv&&f.p.drv!=='erro'&&f.p.src){ delete f.p.src; f.p.noSistema=true; n++; } });
+    if(n) persist('reports',r);
+  });
+  return n;
+}
+/* quanto falta enviar de cada relatório deste aparelho */
+function pendEnvio(){
+  var l=[]; fila().jobs.forEach(function(j){
+    if(j.k!=='rep') return; var r=DB.reports[j.id];
+    var tot=r?fotosDoRel(r).length:0, ok=r?fotosDoRel(r).filter(function(f){ return f.p.drv; }).length:0;
+    l.push({id:j.id,num:(r&&r.numero)||j.num,rel:!!(r&&r.syncRel),tot:tot,ok:ok,erro:j.erro||'',ate:j.ate||0,perdido:!r});
+  });
+  return l;
+}
+function enviarEquip(id){
+  var e=DB.equip[id]; if(!e) return Promise.resolve();
+  return srv('atualizarPassagem',{id:e.id,status:e.status,os:e.os,osData:e.osData,tecnico:e.tecnico,servico:e.servico,custoLancado:!!e.custoLancado,
+    semOS:!!e.semOS,semOSTipo:e.semOSTipo||'',semOSJust:e.semOSJust||'',
+    liberadoData:e.liberadoData||'',avisoPara:e.avisoPara||'',hist:e.hist||[],upd:e.upd||''})
+    .then(function(res){ return res&&res.pendente?{adiar:true}:res; });
+}
+/* Traz o pátio do sistema: o que outro aparelho registrou aparece aqui também.
+   O que este aparelho ainda não enviou não é sobrescrito. */
+function puxarEstado(quieto){
+  if(!temServidor()) return Promise.resolve();
+  return srv('getEstadoApp',{cadV:(DB.meta.cad||{}).v||''}).then(function(res){
+    if(res&&res.cad){ persist('meta',{id:'cad',v:res.cadV||'',em:res.cadEm||'',baixado:new Date().toISOString(),l:res.cad}); }
+    (res&&res.equip||[]).forEach(function(s){
+      var l=DB.equip[s.id];
+      if(pendentesDe(s.id)) return;
+      if(l&&l.upd&&s.upd&&toDate(l.upd)>toDate(s.upd)&&l.status!==s.status) return;
+      var n={}; if(l) Object.keys(l).forEach(function(k){ n[k]=l[k]; });
+      Object.keys(s).forEach(function(k){ if(s[k]!==undefined&&s[k]!==null&&s[k]!=='') n[k]=s[k]; });
+      if(l&&l.thumb) n.thumb=l.thumb;
+      if(!n.hist) n.hist=[];
+      persist('equip',n);
+    });
+    Sync.puxado=new Date().toISOString(); Sync.erro=''; syncBadge();
+    if(S.view==='home'&&!S.sheet){ render._keep=true; render(); }
+  },function(err){ Sync.erro=err.message; syncBadge(); if(!quieto) toast('Não foi possível atualizar: '+err.message); });
+}
+function syncBadge(){
+  var el=document.getElementById('syncline'); if(!el) return;
+  el.innerHTML=syncLineHtml();
+}
+function syncLineHtml(){
+  if(!temServidor()) return '';
+  var n=fila().jobs.length;
+  if(Sync.rodando) return '<span class="sdot run"></span>Enviando ao sistema… '+(n>1?'('+n+' na fila)':'');
+  if(n) return '<span class="sdot warn"></span>'+plural(n,'envio aguardando','envios aguardando')+' conexão'+(Sync.erro?' · '+esc(Sync.erro):'')+' <button class="lnk" data-a="syncNow">Tentar agora</button>';
+  if(Sync.erro) return '<span class="sdot warn"></span>'+esc(Sync.erro)+' <button class="lnk" data-a="pull">Tentar de novo</button>';
+  return '<span class="sdot ok"></span>Sistema em dia'+(Sync.puxado?' · atualizado às '+fmtDT(Sync.puxado).slice(11):'')+' <button class="lnk" data-a="pull">Atualizar</button>';
+}
+
+/* ---------- consulta de OS no SGMAN ---------- */
+function osInfoHtml(d,pat){
+  var i=d._osInfo;
+  if(!temServidor()) return '';
+  if(!i) return d.os?'<button class="btn sec sm" data-a="consOS">Consultar OS no SGMAN</button>':'';
+  if(i.carregando) return '<div class="osinfo">Consultando o SGMAN…</div>';
+  if(i.erro) return '<div class="osinfo warn">Não foi possível consultar: '+esc(i.erro)+' <button class="lnk" data-a="consOS">Tentar de novo</button></div>';
+  if(!i.encontrada) return '<div class="osinfo warn"><b>OS '+esc(i.numero)+' não encontrada no SGMAN.</b> Confira o número. '+(i.sincronizado?'Dados do SGMAN de '+fmtDT(i.sincronizado)+'.':'')+'</div>';
+  var difPat=pat&&i.patrimonio&&String(i.patrimonio).replace(/^0+/,'')!==String(pat).replace(/^0+/,'');
+  return '<div class="osinfo'+(difPat?' warn':' ok')+'"><b>OS '+esc(i.numero)+' · '+esc(i.situacao||'')+'</b>'+(i.abertura?' · aberta em '+fmtD(i.abertura):'')+(i.encerramento?' · encerrada em '+fmtD(i.encerramento):'')
+    +'<br>'+(i.custoLancado?'✓ Custo lançado no SGMAN':'Ainda sem custo lançado no SGMAN')
+    +(difPat?'<br><b>Atenção:</b> no SGMAN esta OS é do patrimônio '+esc(i.patrimonio)+'.':'')
+    +(i.descricao?'<br><span class="muted">'+esc(i.descricao)+'</span>':'')+'</div>';
+}
+/* ---------- cadastro do SGMAN no aparelho (rev 10.3) ----------
+   Ao digitar o patrimônio ou a frota/TAG, preenche equipamento, marca, modelo e série com o cadastro do SGMAN.
+   O cadastro vem com o pátio e fica guardado: funciona sem internet. Só troca o que está vazio ou o que ele mesmo preencheu. */
+function soDig(v){ return String(v||'').replace(/\D/g,'').replace(/^0+/,''); }
+function soAlf(v){ return String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,''); }
+function buscarCad(v){
+  var l=(DB.meta.cad||{}).l||[], a=soAlf(v), d=/^\d+$/.test(String(v||'').trim())?soDig(v):''; if(!a) return null;
+  var ach=null;
+  if(d) l.some(function(c){ if(c.p&&soDig(c.p)===d){ ach=c; return true; } });
+  if(!ach) l.some(function(c){ if((c.t&&soAlf(c.t)===a)||(c.f&&soAlf(c.f)===a)||(c.p&&soAlf(c.p)===a)){ ach=c; return true; } });
+  return ach;
+}
+function preencherSGMAN(d,forcar){
+  if(!d) return;
+  var v=String(d.patrimonio||'').trim(), c=v?buscarCad(v):null, au=d._auto||{};
+  if(!c){ d._sg=v&&((DB.meta.cad||{}).l||[]).length?{nao:true,v:v}:null; if(d.tagSgman&&au.tagSgman) { d.tagSgman=''; } return; }
+  var put=function(k,x){ if(!x) return; if(forcar||!d[k]||au[k]===d[k]){ d[k]=normField(k,String(x)); au[k]=d[k]; } };
+  // digitou a frota/TAG: o patrimônio do cadastro vai para o campo, a frota fica guardada
+  if(c.p&&soDig(v)!==soDig(c.p)) d.frota=v;
+  if(c.p&&v!==c.p){ d.patrimonio=c.p; au.patrimonio=c.p; }
+  put('descricao',c.d||c.ti); put('marca',c.m); put('modelo',c.mo); put('serie',c.s);
+  d.tagSgman=c.t||''; au.tagSgman=d.tagSgman;
+  // saída: OS aberta do equipamento no SGMAN (se for uma só e o campo estiver vazio)
+  if('os' in d&&!d.semOS&&!d.os&&c.os&&c.os.length===1){ d.os=c.os[0].n; au.os=d.os; d._osInfo=null; setTimeout(consultarOSDraft,0); }
+  d._auto=au; d._sg={ok:true,c:c,v:v};
+}
+function sgBoxHtml(d){
+  var sg=d&&d._sg, cad=DB.meta.cad||{};
+  if(!sg){ return (cad.l||[]).length?'':(temServidor()?'<p class="hint sgh">O cadastro do SGMAN ainda não foi baixado neste aparelho (abre com internet uma vez).</p>':''); }
+  if(sg.nao) return '<div class="sgbox no"><b>Não achei «'+esc(sg.v)+'» no cadastro do SGMAN.</b> Preencha à mão. <span>Cadastro de '+(cad.em?fmtDT(cad.em):'—')+'</span></div>';
+  var c=sg.c, os=(c.os||[]).map(function(o){ return 'OS '+esc(o.n)+' '+esc((o.c||'').toLowerCase())+' · '+esc(o.s); }).join(' · ');
+  return '<div class="sgbox ok"><b>✓ Preenchido pelo SGMAN</b><span>TAG '+esc(c.t||'—')+(c.p?' · Pat. '+esc(c.p):'')+(c.ti?' · '+esc(c.ti):'')+(c.l?' · '+esc(c.l):'')+(c.st?' · '+esc(c.st):'')+(c.c?' · criticidade '+esc(c.c):'')+'</span>'+
+    (os?'<span class="sgos">Em aberto no SGMAN: '+os+'</span>':'')+'<button type="button" class="lnk" data-a="sgRefill">preencher de novo com o SGMAN</button></div>';
+}
+function consultarOSDraft(){
+  var d=S.draft; if(!d||!d.os||!temServidor()) return;
+  var num=d.os; d._osInfo={carregando:true}; rerender();
+  srv('consultarOS',num).then(function(res){
+    if(S.draft!==d||d.os!==num) return;
+    d._osInfo=res;
+    if(res.encontrada){
+      if(res.custoLancado) d.custoLancado=true;
+      if(!d.servico&&res.descricao) d.servico=cap(res.descricao);
+    }
+    rerender();
+  },function(err){ if(S.draft===d){ d._osInfo={erro:err.message}; rerender(); } });
+}
+
+function cfg(){ return DB.meta.settings||{id:'settings',conferente:'',matConf:'',codigo:'',unidade:'Almoxarifado da fábrica',local:'Pátio de Manutenção PIM'}; }
+function nextNum(tipo){
+  var y=new Date().getFullYear(), seq=DB.meta.seq||{id:'seq'}, k=tipo+y;
+  seq[k]=(seq[k]||0)+1; persist('meta',seq);
+  var n=seq[k]; return 'PIM-'+tipo+'-'+y+'-'+(n<10?'00':n<100?'0':'')+n;
+}
+
+/* ---------- estado de tela ---------- */
+var S={view:'home',tab:'painel',rid:null,step:0,sheet:null,draft:null,filter:'',confirmDel:null,showDone:false};
+var saveT=null;
+function rep(){ return S.rid?DB.reports[S.rid]:null; }
+function saveRep(now){ var r=rep(); if(!r) return; r.upd=new Date().toISOString(); clearTimeout(saveT); if(now) persist('reports',r); else saveT=setTimeout(function(){ persist('reports',r); },350); }
+
+var STEPS={E:['Dados','Equipamentos','Fotos gerais','Assinaturas','Fechamento'],S:['Dados','Equipamentos','Fotos gerais','Assinaturas','Fechamento'],
+  T:['Dados','Equipamentos','Fotos gerais','Assinaturas','Fechamento'],R:['Dados','Equipamentos','Fotos gerais','Assinaturas','Fechamento']};
+
+/* ---------- helpers de campo ---------- */
+function attrs(scope,path,rr){ return ' data-s="'+scope+'" data-f="'+path+'"'+(rr?' data-rr="1"':''); }
+function fid(scope,path){ return 'f_'+scope+'_'+path.replace(/\./g,'_'); }
+function inp(scope,obj,path,label,o){
+  o=o||{}; var v=getP(obj,path); if(v===undefined||v===null) v='';
+  var id=fid(scope,path);
+  return '<div class="f"><label for="'+id+'">'+esc(label)+(o.req?' <i>*</i>':'')+'</label><input id="'+id+'" type="'+(o.type||'text')+'" value="'+esc(v)+'"'+attrs(scope,path,o.rr)+(o.list?' list="'+o.list+'"':'')+(o.ph?' placeholder="'+esc(o.ph)+'"':'')+(o.ro?' readonly':'')+(o.mode?' inputmode="'+o.mode+'"':'')+(UPF[path.split('.').pop()]?' class="up" autocapitalize="characters"':NMF[path.split('.').pop()]?' autocapitalize="words"':' autocapitalize="sentences"')+' autocomplete="off"></div>';
+}
+function txt(scope,obj,path,label,o){
+  o=o||{}; var v=getP(obj,path)||''; var id=fid(scope,path);
+  return '<div class="f"><label for="'+id+'">'+esc(label)+(o.req?' <i>*</i>':'')+'</label><textarea id="'+id+'"'+attrs(scope,path)+(o.ph?' placeholder="'+esc(o.ph)+'"':'')+'>'+esc(v)+'</textarea></div>';
+}
+function sel(scope,obj,path,label,opts,o){
+  o=o||{}; var v=getP(obj,path)||''; var id=fid(scope,path);
+  var h='<div class="f"><label for="'+id+'">'+esc(label)+(o.req?' <i>*</i>':'')+'</label><select id="'+id+'"'+attrs(scope,path,o.rr)+'>';
+  if(o.blank!==false) h+='<option value="">Selecione…</option>';
+  opts.forEach(function(x){ h+='<option'+(x===v?' selected':'')+'>'+esc(x)+'</option>'; });
+  return h+'</select></div>';
+}
+function seg(scope,obj,path,label,opts,o){
+  o=o||{}; var v=getP(obj,path)||'';
+  var h='<div class="f"><label>'+esc(label)+(o.req?' <i>*</i>':'')+'</label><div class="seg">';
+  opts.forEach(function(x,i){ var cls=(x===v?'on':'')+(o.tone&&o.tone[i]?' '+o.tone[i]:''); h+='<button type="button" class="'+cls+'" data-a="seg" data-s="'+scope+'" data-f="'+path+'" data-v="'+esc(x)+'">'+esc(x)+'</button>'; });
+  return h+'</div></div>';
+}
+function chk(scope,obj,path,label){
+  var id=fid(scope,path);
+  return '<label class="chk" for="'+id+'"><input type="checkbox" id="'+id+'"'+(getP(obj,path)?' checked':'')+attrs(scope,path,true)+'><span>'+label+'</span></label>';
+}
+function photosBlock(scope,list,path,title){
+  var h='<div class="photos">';
+  (list||[]).forEach(function(p,i){
+    var kh=scope+'|'+path+'|'+i, ed=S.phEdit===kh;
+    h+='<div class="ph"><div class="im" style="background-image:url('+p.src+')"></div><input type="text" placeholder="Legenda" value="'+esc(p.leg||'')+'"'+attrs(scope,path+'.'+i+'.leg')+' id="'+fid(scope,path+'.'+i+'.leg')+'">'+
+      (ed?'<div class="pht ed"><input type="datetime-local" value="'+esc(dtLocal(p.t))+'"'+attrs(scope,path+'.'+i+'.t')+' id="'+fid(scope,path+'.'+i+'.t')+'"><button type="button" data-a="phHora" data-k="'+esc(kh)+'" aria-label="Pronto">✓</button></div>'
+         :'<button type="button" class="pht" data-a="phHora" data-k="'+esc(kh)+'" title="Mudar o horário desta foto">🕒 '+(p.t?fmtDT(p.t).slice(0,16):'sem horário')+'</button>')+
+      '<button type="button" class="x" aria-label="Remover foto" data-a="delPhoto" data-s="'+scope+'" data-p="'+path+'" data-i="'+i+'">×</button></div>';
+  });
+  h+='</div><div class="addph"><label>📷 Tirar foto<input type="file" accept="image/*" capture="environment" data-photo="'+scope+'" data-p="'+path+'"></label><label>🖼 Galeria<input type="file" accept="image/*" multiple data-photo="'+scope+'" data-p="'+path+'"></label></div>';
+  return h;
+}
+function target(scope){
+  if(scope==='rep') return rep();
+  if(scope==='draft') return S.draft;
+  if(scope==='set') return cfg();
+  return null;
+}
+function afterSet(scope){
+  if(scope==='rep') saveRep();
+  if(scope==='set'){ var c=cfg(); c.id='settings'; persist('meta',c); }
+}
+
+/* ---------- fotos ---------- */
+function compress(file,cb){
+  var fr=new FileReader();
+  fr.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      try{
+        var m=1280, w=img.naturalWidth, h=img.naturalHeight, r=Math.min(1,m/Math.max(w,h));
+        var c=document.createElement('canvas'); c.width=Math.round(w*r); c.height=Math.round(h*r);
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        cb(c.toDataURL('image/jpeg',0.72));
+      }catch(e){ cb(null); }
+    };
+    img.onerror=function(){ cb(null); };
+    img.src=fr.result;
+  };
+  fr.onerror=function(){ cb(null); };
+  fr.readAsDataURL(file);
+}
+/* horário em que a foto foi TIRADA: data gravada na própria foto (EXIF) → data do arquivo (galeria) → agora */
+function exifDT(dv){
+  if(dv.byteLength<4||dv.getUint16(0)!==0xFFD8) return null;
+  var off=2;
+  while(off+4<dv.byteLength){
+    var mk=dv.getUint16(off), len=dv.getUint16(off+2);
+    if(mk===0xFFDA) break;
+    if(mk===0xFFE1&&dv.getUint32(off+4)===0x45786966){
+      var tf=off+10, le=dv.getUint16(tf)===0x4949, u16=function(o){ return dv.getUint16(o,le); }, u32=function(o){ return dv.getUint32(o,le); };
+      var txt=function(e){ var n=u32(e+4), o=n>4?tf+u32(e+8):e+8, s=''; for(var i=0;i<n-1&&o+i<dv.byteLength;i++) s+=String.fromCharCode(dv.getUint8(o+i)); return s; };
+      var ifd=function(o,tag){ var n=u16(o); for(var i=0;i<n;i++){ var e=o+2+i*12; if(e+12>dv.byteLength) return null; if(u16(e)===tag) return e; } return null; };
+      var i0=tf+u32(tf+4), ex=ifd(i0,0x8769), s='';
+      if(ex){ var e2=ifd(tf+u32(ex+8),0x9003); if(e2) s=txt(e2); }
+      if(!s){ var e1=ifd(i0,0x0132); if(e1) s=txt(e1); }
+      var m=s.match(/^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d)/);
+      return m&&m[1]>'2000'?m[1]+'-'+m[2]+'-'+m[3]+'T'+m[4]+':'+m[5]:null;
+    }
+    off+=2+len;
+  }
+  return null;
+}
+function horaFoto(file,cb){
+  var agora=nowLocal(), arq=function(){ var lm=file.lastModified, d=lm?new Date(lm):null;
+    // galeria: a data do arquivo costuma ser a da foto; foto tirada agora tem data de agora
+    if(d&&d<=new Date(Date.now()+60000)&&Date.now()-lm<400*86400000) return cb(dtLocal(d),Math.abs(Date.now()-lm)<120000?'app':'arquivo');
+    cb(agora,'app'); };
+  if(!(/jpe?g/i.test(file.type||'')||/\.jpe?g$/i.test(file.name||''))||!window.DataView) return arq();
+  var fr=new FileReader();
+  fr.onload=function(){ var s=null; try{ s=exifDT(new DataView(fr.result)); }catch(e){} if(s&&toDate(s)&&toDate(s)<=new Date(Date.now()+86400000)) cb(s,'foto'); else arq(); };
+  fr.onerror=arq;
+  fr.readAsArrayBuffer(file.slice(0,262144));
+}
+function addPhotos(el){
+  var scope=el.getAttribute('data-photo'), path=el.getAttribute('data-p'), files=[].slice.call(el.files||[]);
+  if(!files.length) return;
+  var t=target(scope); if(!t) return;
+  var arr=getP(t,path); if(!arr){ arr=[]; setP(t,path,arr); }
+  toast('Processando '+plural(files.length,'foto','fotos')+'…');
+  (function next(){
+    var f=files.shift();
+    if(!f){ el.value=''; afterSet(scope); rerender(); return; }
+    horaFoto(f,function(hora,fonte){
+      compress(f,function(src){ if(src) arr.push({id:uid('ph'),src:src,leg:'',t:hora,tFonte:fonte}); else toast('Uma imagem não pôde ser lida.'); next(); });
+    });
+  })();
+}
+
+/* ---------- validação ---------- */
+function itemPend(r,it){
+  var p=[];
+  if(r.tipo==='E'){
+    if(!it.descricao) p.push('descrição');
+    if(!it.marca) p.push('marca');
+    if(!it.modelo) p.push('modelo');
+    if(!it.semPat && !it.patrimonio) p.push('nº de patrimônio');
+    if(it.semPat && !it.serie && !it.obs) p.push('nº de série ou observação (sem patrimônio)');
+    if(!(it.qtd>0)) p.push('quantidade');
+    if(!it.condicao) p.push('condição visual');
+    if(it.condicao && it.condicao!==COND_E[0] && !it.avaria) p.push('descrição da avaria');
+    if(!(it.fotos&&it.fotos.length)) p.push('ao menos 1 foto');
+    if(!it.situacao) p.push('situação');
+    if(it.situacao===SIT_E[1] && !it.motivo) p.push('motivo da recusa');
+  } else if(r.tipo==='T'){
+    if(!it.servSolic) p.push('serviço solicitado ao terceiro');
+    if(!(it.fotos&&it.fotos.length)) p.push('ao menos 1 foto do envio');
+  } else if(r.tipo==='R'){
+    if(!it.servico) p.push('serviço executado pelo terceiro');
+    if(!it.situacao) p.push('situação no retorno');
+    if(it.situacao && it.situacao!==SIT_R[0] && !it.obs) p.push('observação da restrição / sem reparo');
+    if(!(it.fotos&&it.fotos.length)) p.push('ao menos 1 foto do retorno');
+  } else if(it.novo){
+    if(!it.descricao) p.push('descrição');
+    if(!it.patrimonio && !it.semPat) p.push('nº de patrimônio / TAG');
+    if(it.semPat && !it.serie) p.push('nº de série (sem patrimônio)');
+    if(!(it.servNovo&&it.servNovo.length)) p.push('o que foi feito (TAG, plugue…)');
+    if(it.servNovo&&it.servNovo.indexOf('Outro')>=0&&!it.servDet) p.push('descrever o “outro” serviço');
+    if(!it.teste) p.push('teste funcional');
+    if(!it.situacao) p.push('situação');
+    if(it.situacao===SIT_NOVO[1]&&!it.obs) p.push('observação da restrição');
+    if(!(it.fotos&&it.fotos.length)) p.push('ao menos 1 foto');
+  } else {
+    if(!it.descricao) p.push('descrição');
+    if(!it.patrimonio && !it.semPat) p.push('nº de patrimônio');
+    if(!it.os&&!it.semOS) p.push('nº da OS no SGMAN (ou marque “Sem OS” e justifique)');
+    if(it.semOS&&!semOSOk(it)) p.push('justificativa de sem OS');
+    if(!it.servico) p.push('serviço executado');
+    if(!it.custoLancado&&!it.semOS) p.push('confirmar custo lançado no SGMAN');
+    if(!it.teste) p.push('teste funcional');
+    if(!it.situacao) p.push('situação na saída');
+    if(it.situacao && !sitOk(it.situacao) && !it.obs) p.push('observação da restrição / sem reparo');
+    if(!(it.fotos&&it.fotos.length)) p.push('ao menos 1 foto da saída');
+  }
+  return p;
+}
+function validate(r){
+  var p=[];
+  if(!r.dataHora) p.push('Data e hora');
+  var TR=r.tipo==='T'||r.tipo==='R';
+  if(TR&&!r.terceiro) p.push('Empresa terceira');
+  if(!r.almox) p.push(rotAlmox(r.tipo));
+  if(!r.conferente) p.push(TR?'Responsável do PIM':'Nome do conferente recebimento');
+  if(!r.matConf) p.push(TR?'Matrícula do responsável do PIM':'Matrícula do conferente recebimento');
+  if(!r.itens.length) p.push('Lançar ao menos um equipamento');
+  r.itens.forEach(function(it,i){ var ip=itemPend(r,it); if(ip.length) p.push('Item '+(i+1)+(it.descricao?' ('+it.descricao+')':'')+': '+ip.join(', ')); });
+  if(!(r.assAlmox&&r.assAlmox.img)) p.push('Assinatura — '+rotAlmox(r.tipo).toLowerCase());
+  if(!(r.assConf&&r.assConf.img)) p.push('Assinatura — '+(TR?'responsável do PIM':'conferente recebimento'));
+  return p;
+}
+
+/* quais equipamentos cada relatório pode levar */
+function elegivel(tipo,e){ return tipo==='S'?e.status!=='entregue'&&e.status!=='terceiro':tipo==='T'?(e.status==='aguardando'||e.status==='manutencao'):tipo==='R'?e.status==='terceiro':false; }
+/* ---------- novos relatórios ---------- */
+function newReport(tipo,preIds){
+  var c=cfg();
+  var last=vals(DB.reports).filter(function(x){ return x.conferente; }).sort(function(a,b){ return (b.criado||'').localeCompare(a.criado||''); })[0];
+  var r={id:uid('r'),tipo:tipo,numero:nextNum(tipo),status:'aberto',criado:new Date().toISOString(),dataHora:nowLocal(),
+    almox:'',matricula:'',origem:'',conferente:nome(c.conferente||(last?last.conferente:'')),matConf:up(c.conferente?c.matConf:(last?last.matConf:'')),obs:'',itens:[],fotos:[],assAlmox:null,assConf:null};
+  if(tipo!=='E' && preIds) preIds.forEach(function(id){ var e=DB.equip[id]; if(e) r.itens.push(itemPara(tipo,e)); });
+  if(tipo==='R'&&r.itens.length){ var e0=DB.equip[r.itens[0].eqId]; if(e0&&e0.terceiro) r.terceiro=e0.terceiro; }
+  if(tipo==='T'||tipo==='R'){ r.almox=''; r.terceiro=r.terceiro||''; r.docRemessa=''; r.prevRetorno=''; }
+  persist('reports',r);
+  S.view='rep'; S.rid=r.id; S.step=0; render();
+  // Número único entre aparelhos: o sistema reserva. Sem sinal, fica o número do aparelho
+  // (se repetir o de outro aparelho, o sistema troca no envio e avisa).
+  if(temServidor()) srv('reservarNumero',tipo).then(function(n){
+    if(!n||r.status!=='aberto'||r.numFixo) return;
+    r.numero=n; r.numFixo=true; persist('reports',r);
+    var m=String(n).match(/-(\d{4})-(\d+)$/), seq=DB.meta.seq||{id:'seq'};
+    if(m){ seq[tipo+m[1]]=Math.max(seq[tipo+m[1]]||0,+m[2]); persist('meta',seq); }
+    if(S.rid===r.id) rerender();
+  },function(){});
+}
+/* sem OS no SGMAN: só com motivo (e texto, se for "outro motivo"); fica no relatório, no histórico e no painel */
+var MOT_SEMOS=['Equipamento sem patrimônio cadastrado no SGMAN','Equipamento de terceiro / sem cadastro na fábrica','Serviço rápido sem abertura de OS','Equipamento novo — preparação para uso','Outro motivo'];
+function semOSOk(x){ return !!x.semOSTipo&&(x.semOSTipo!==MOT_SEMOS[MOT_SEMOS.length-1]||String(x.semOSJust||'').trim().length>=5); }
+function semOSTexto(x){ return (x.semOSTipo||'sem OS')+(x.semOSJust?' — '+x.semOSJust:''); }
+function aplicaSemOS(q,d){ q.semOS=!!d.semOS; q.semOSTipo=d.semOS?d.semOSTipo||'':''; q.semOSJust=d.semOS?d.semOSJust||'':''; }
+function osTxt(e){ return e.semOS?'Sem OS ('+esc(semOSTexto(e))+')':'OS '+esc(e.os||'—'); }
+function semOSBox(d){
+  var h=chk('draft',d,'semOS','<b>Sem OS no SGMAN</b> — seguir com justificativa');
+  if(d.semOS) h+='<div class="semos">'+sel('draft',d,'semOSTipo','Motivo',MOT_SEMOS,{req:true,rr:true})+
+    txt('draft',d,'semOSJust','Justificativa'+(d.semOSTipo===MOT_SEMOS[MOT_SEMOS.length-1]?'':' (opcional)'),{req:d.semOSTipo===MOT_SEMOS[MOT_SEMOS.length-1],ph:'Ex.: patrimônio não cadastrado no SGMAN, por isso não há OS'})+
+    '<p class="hint">Fica registrado no relatório, no histórico do equipamento e no painel (Controle PIM × SGMAN).</p></div>';
+  return h;
+}
+function itemFromEquip(e){
+  return {id:uid('i'),eqId:e.id,descricao:e.descricao,marca:e.marca,modelo:e.modelo,patrimonio:e.patrimonio,serie:e.serie,semPat:e.semPat,qtd:e.qtd||1,un:e.un||'UN',
+    os:e.os||'',servico:e.servico||'',custoLancado:!!e.custoLancado,teste:'',situacao:'',acessorios:e.acessorios||'',obs:'',fotos:[],
+    semOS:!!e.semOS,semOSTipo:e.semOSTipo||'',semOSJust:e.semOSJust||'',
+    entradaNum:e.entradaNum,entradaData:e.entradaData,condEntrada:e.condicao};
+}
+function itemPara(tipo,e){
+  if(tipo==='S') return itemFromEquip(e);
+  var it={id:uid('i'),eqId:e.id,descricao:e.descricao,marca:e.marca,modelo:e.modelo,patrimonio:e.patrimonio,serie:e.serie,semPat:e.semPat,qtd:e.qtd||1,un:e.un||'UN',
+    acessorios:e.acessorios||'',obs:'',fotos:[],entradaNum:e.entradaNum,entradaData:e.entradaData,condEntrada:e.condicao,os:e.os||''};
+  if(tipo==='T'){ it.servSolic=e.defeito?'Avaliar e reparar: '+e.defeito:''; }
+  else { it.servico=''; it.situacao=''; it.servSolic=e.servSolic||''; it.terceiroNum=e.terceiroNum||''; it.terceiroData=e.terceiroData||''; }
+  return it;
+}
+function blankItemE(){ return {id:uid('i'),descricao:'',marca:'',modelo:'',patrimonio:'',serie:'',semPat:false,qtd:1,un:'UN',acessorios:'',defeito:'',condicao:'',avaria:'',situacao:SIT_E[0],motivo:'',obs:'',fotos:[]}; }
+
+function history(pat,excludeEq){
+  if(!pat) return [];
+  var k=String(pat).trim().toLowerCase();
+  return vals(DB.equip).filter(function(e){ return e.id!==excludeEq && e.patrimonio && String(e.patrimonio).trim().toLowerCase()===k; })
+    .sort(function(a,b){ return (b.entradaData||'').localeCompare(a.entradaData||''); });
+}
+function openInSaida(eqId,tipo){
+  var out=null; vals(DB.reports).forEach(function(r){ if(r.tipo===(tipo||'S')&&r.status==='aberto'&&r.itens.some(function(i){ return i.eqId===eqId; })) out=r; }); return out;
+}
+function openEmAlgum(eqId){ return openInSaida(eqId,'S')||openInSaida(eqId,'T')||openInSaida(eqId,'R'); }
+
+/* ---------- finalização ---------- */
+function finalize(r){
+  var now=new Date().toISOString();
+  if(r.tipo==='E'){
+    r.itens.forEach(function(it){
+      if(it.situacao!==SIT_E[0]) return;
+      var e={id:uid('eq'),descricao:it.descricao,marca:it.marca,modelo:it.modelo,patrimonio:it.patrimonio,serie:it.serie,semPat:it.semPat,qtd:it.qtd,un:it.un,
+        acessorios:it.acessorios,defeito:it.defeito,condicao:it.condicao,avaria:it.avaria,
+        entradaId:r.id,entradaNum:r.numero,entradaData:r.dataHora,almoxEntrada:r.almox,status:'aguardando',
+        thumb:(it.fotos&&it.fotos[0])?it.fotos[0].src:'',hist:[{t:r.dataHora,s:'aguardando',txt:'Entrada '+r.numero+' · entregue por '+r.almox}]};
+      it.eqId=e.id; persist('equip',e);
+    });
+  } else if(r.tipo==='T'){
+    r.itens.forEach(function(it){
+      var e=DB.equip[it.eqId]; if(!e) return;
+      e.status='terceiro'; e.destino='terceiro'; e.terceiro=r.terceiro; e.terceiroId=r.id; e.terceiroNum=r.numero; e.terceiroData=r.dataHora; e.prevRetorno=r.prevRetorno||''; e.servSolic=it.servSolic;
+      e.hist=e.hist||[]; e.hist.push({t:r.dataHora,s:'terceiro',txt:'Envio '+r.numero+' para '+r.terceiro+' · retirado por '+r.almox+(r.prevRetorno?' · previsão '+fmtD(r.prevRetorno):'')});
+      e.upd=new Date().toISOString(); persist('equip',e);
+    });
+  } else if(r.tipo==='R'){
+    r.itens.forEach(function(it){
+      var e=DB.equip[it.eqId]; if(!e) return;
+      e.status='liberado'; e.retornoId=r.id; e.retornoNum=r.numero; e.retornoData=r.dataHora; e.situacaoRetorno=it.situacao; e.servico=it.servico; e.liberadoData=r.dataHora; e.avisoData=r.dataHora;
+      e.hist=e.hist||[]; e.hist.push({t:r.dataHora,s:'liberado',txt:'Retorno '+r.numero+' de '+r.terceiro+' · entregue por '+r.almox+' · '+it.situacao});
+      e.upd=new Date().toISOString(); persist('equip',e);
+    });
+  } else {
+    r.itens.forEach(function(it){
+      var e=it.eqId?DB.equip[it.eqId]:null;
+      if(!e){ e={id:uid('eq'),descricao:it.descricao,marca:it.marca,modelo:it.modelo,patrimonio:it.patrimonio,serie:it.serie,qtd:it.qtd,un:it.un,hist:[],thumb:''}; it.eqId=e.id; }
+      e.status='entregue'; aplicaSemOS(e,it); e.os=it.semOS?'':it.os; e.servico=it.servico; e.custoLancado=it.custoLancado; e.saidaId=r.id; e.saidaNum=r.numero; e.saidaData=r.dataHora; e.situacaoSaida=it.situacao; e.almoxSaida=r.almox;
+      e.hist=e.hist||[]; e.hist.push({t:r.dataHora,s:'entregue',txt:'Saída '+r.numero+' · coletado por '+r.almox+' · '+it.situacao});
+      persist('equip',e);
+    });
+  }
+  var c0=cfg(); r.cfgSnap={unidade:c0.unidade,local:c0.local,codigo:c0.codigo};
+  r.status='finalizado'; r.finalizado=now; persist('reports',r);
+  enfileirar('rep',r.id);
+}
+
+/* ---------- VIEWS ---------- */
+function topBar(title,sub,back){
+  return '<div class="top"><div class="top-in">'+(back?'<button class="back" data-a="home" aria-label="Voltar">‹</button>':'')+'<img class="logo" src="'+LOGO+'" alt="Parex"><div class="top-t"><b>'+esc(title)+'</b><span>'+esc(sub)+'</span></div></div></div>';
+}
+function storageNote(){
+  if(window.PIM_DEMO) return '<div class="note">DEMONSTRAÇÃO — o "sistema" desta página é simulado e os dados de exemplo somem ao recarregar. Teste à vontade: entrada, decisão interna × terceiro, OS (tente 077001 ou 077999), envio e retorno de terceiro, liberação e saída.</div>';
+  if(Store.mode==='idb') return '';
+  if(Store.mode==='carregando') return '<div class="note">Abrindo o armazenamento do aparelho…</div>';
+  if(Store.mode==='ls') return '<div class="note">Salvando no modo reduzido (cerca de 5 MB). Cabem poucos relatórios com foto: exporte o backup com frequência. Para o modo completo, abra o app por um endereço https:// e adicione à tela de início.</div>';
+  return '<div class="note"><b>Atenção: nada está sendo salvo.</b> O navegador bloqueou o armazenamento (arquivo aberto direto do aparelho ou aba privada). No iPhone, abra o app por um endereço https:// no Safari e use Compartilhar → Adicionar à Tela de Início.</div>';
+}
+function eqActive(){ return vals(DB.equip).filter(function(e){ return e.status!=='entregue'; }); }
+
+function viewHome(){
+  var act=eqActive(), lib=act.filter(function(e){ return e.status==='liberado'; }).length;
+  var h=topBar('Manutenção PIM','Relatório fotográfico',false);
+  h+='<div class="wrap">'+storageNote()+'<div class="syncline" id="syncline">'+syncLineHtml()+'</div>'+pendBoxHtml();
+  h+='<div class="go"><button class="in" data-a="newE"><b>Entrada</b><span>Recebimento do almoxarifado para manutenção</span><small>'+plural(act.length,'equipamento','equipamentos')+' no pátio</small></button>';
+  h+='<button class="out" data-a="newS"><b>Saída</b><span>Devolução ao almoxarifado após manutenção</span><small>'+plural(lib,'liberado','liberados')+' para coleta</small></button></div>';
+  var nT=act.filter(function(e){ return e.status==='terceiro'; }).length;
+  h+='<div class="go3"><button data-a="newT"><b>Envio a terceiro</b><span>Saída do PIM para manutenção externa</span></button><button data-a="newR"><b>Retorno de terceiro</b><span>'+plural(nT,'equipamento','equipamentos')+' no terceiro</span></button></div>';
+  h+='<button class="novo1" data-a="newNovo"><b>Equipamento novo · só saída</b><span>Chegou direto para preparação (TAG, plugue…) e vai para o almoxarifado</span></button>';
+  h+='<div class="tabs" role="tablist">'+[['painel','Painel do pátio'],['rel','Relatórios'],['aj','Ajustes']].map(function(t){ return '<button role="tab" class="'+(S.tab===t[0]?'on':'')+'" data-a="tab" data-v="'+t[0]+'">'+t[1]+'</button>'; }).join('')+'</div>';
+  if(S.tab==='painel') h+=viewPainel();
+  else if(S.tab==='rel') h+=viewRels();
+  else h+=viewAjustes();
+  return h+'<p class="muted" style="text-align:center;margin-top:28px">Parex · Manutenção PIM · '+VERSAO+'</p></div>';
+}
+function eqCard(e){
+  var d=daysBetween(e.entradaData,e.status==='entregue'?e.saidaData:null);
+  return '<button class="card" data-a="eq" data-id="'+e.id+'"><div class="thumb" style="'+(e.thumb?'background-image:url('+e.thumb+')':'')+'">'+(e.thumb?'':'sem foto')+'</div><div class="cbody"><div class="ct">'+esc(e.descricao)+'</div><div class="cs">'+esc([e.marca,e.modelo].filter(Boolean).join(' '))+' · Pat. '+esc(e.patrimonio||'s/ nº')+'</div><div class="cm"><span class="pill p-'+e.status+'">'+ST[e.status].curto+'</span>'+(e.os?'<span class="pill">OS '+esc(e.os)+'</span>':e.semOS?'<span class="pill">Sem OS</span>':'')+(e.status==='terceiro'?'<span class="pill p-terceiro">'+esc(e.terceiro||'terceiro')+'</span>'+(e.prevRetorno&&daysBetween(e.prevRetorno)>0&&toDate(e.prevRetorno)<new Date()?'<span class="pill red">retorno atrasado</span>':''):'')+'<span class="muted">'+esc(e.entradaNum||'')+'</span></div></div><div class="days">'+d+'<small>'+(d===1?'dia':'dias')+'</small></div></button>';
+}
+function viewPainel(){
+  var all=vals(DB.equip), q=S.filter.trim().toLowerCase();
+  var act=all.filter(function(e){ return e.status!=='entregue'; });
+  var cnt={aguardando:0,manutencao:0,terceiro:0,liberado:0,entregue:0};
+  all.forEach(function(e){ cnt[e.status]++; });
+  var mes=all.filter(function(e){ return e.status==='entregue' && daysBetween(e.saidaData)<=30; }).length;
+  var h='<div class="kpis">';
+  ORD.forEach(function(s){ h+='<div class="kpi" style="border-top-color:'+ST[s].cor+'"><b>'+cnt[s]+'</b><span>'+ST[s].curto+'</span></div>'; });
+  h+='<div class="kpi" style="border-top-color:'+ST.entregue.cor+'"><b>'+mes+'</b><span>Devolvidos em 30 dias</span></div></div>';
+  if(act.length){ h+='<div class="dist" aria-hidden="true">'; ORD.forEach(function(s){ if(cnt[s]) h+='<i style="flex:'+cnt[s]+';background:'+ST[s].cor+'"></i>'; }); h+='</div>'; }
+  h+='<input class="search" id="busca" type="search" placeholder="Buscar patrimônio, equipamento ou OS" value="'+esc(S.filter)+'">';
+  if(cnt.liberado) h+='<div class="rowbtns"><button class="btn sec sm" data-a="copyAviso">Copiar aviso de coleta ('+cnt.liberado+')</button><button class="btn org sm" data-a="newSlib">Saída com todos os liberados</button></div>';
+  function match(e){ if(!q) return true; return [e.patrimonio,e.descricao,e.marca,e.modelo,e.os,e.serie,e.entradaNum,e.saidaNum,e.terceiro,e.terceiroNum,e.retornoNum].join(' ').toLowerCase().indexOf(q)>=0; }
+  var any=false;
+  ['liberado','terceiro','manutencao','aguardando'].forEach(function(s){
+    var l=act.filter(function(e){ return e.status===s && match(e); }).sort(function(a,b){ return (a.entradaData||'').localeCompare(b.entradaData||''); });
+    if(!l.length) return; any=true;
+    h+='<h2 class="sec">'+ST[s].lbl+' <span class="n">'+l.length+'</span></h2><div class="list">'+l.map(eqCard).join('')+'</div>';
+  });
+  if(!act.length && !q) h+='<div class="empty" style="margin-top:12px">Nenhum equipamento no pátio.<br>Quando o almoxarife trouxer equipamentos, toque em <b>Entrada</b> para registrar o recebimento com fotos.</div>';
+  else if(!any && q) h+='<div class="empty" style="margin-top:12px">Nada encontrado para “'+esc(S.filter)+'” entre os equipamentos no pátio.</div>';
+  var done=all.filter(function(e){ return e.status==='entregue' && match(e); }).sort(function(a,b){ return (b.saidaData||'').localeCompare(a.saidaData||''); });
+  if(done.length){
+    h+='<h2 class="sec">Devolvidos ao almoxarifado <span class="n">'+done.length+'</span></h2>';
+    if(S.showDone||q) h+='<div class="list">'+done.slice(0,60).map(eqCard).join('')+'</div>';
+    else h+='<button class="btn sec sm" data-a="showDone">Mostrar histórico de devolvidos</button>';
+  }
+  return h;
+}
+function repCard(r){
+  var nIt=r.itens.length, pend=r.status==='aberto'?validate(r).length:0;
+  return '<button class="card" data-a="open" data-id="'+r.id+'">'+(r.status==='aberto'?'<span class="pend" title="Em andamento"></span>':'')+'<div class="cbody"><div class="ct">'+esc(r.numero)+' · '+nomeTipo(r.tipo)+'</div><div class="cs">'+fmtDT(r.dataHora)+' · '+esc((r.terceiro?r.terceiro+' · ':'')+(r.almox||'responsável não informado'))+'</div><div class="cm"><span class="pill '+TIPO_REL[r.tipo].pill+'">'+nomeTipo(r.tipo)+'</span><span class="pill">'+plural(nIt,'equipamento','equipamentos')+'</span>'+(r.status==='aberto'?(pend?'<span class="pill amb">'+plural(pend,'pendência','pendências')+'</span>':'<span class="pill grn">pronto para fechar</span>'):'<span class="pill grn">finalizado</span>'+(temServidor()?(r.sync==='ok'?'<span class="pill">enviado</span>':'<span class="pill amb">aguardando envio</span>'):''))+'</div></div></button>';
+}
+function viewRels(){
+  var all=vals(DB.reports).sort(function(a,b){ return (b.dataHora||'').localeCompare(a.dataHora||''); });
+  var ab=all.filter(function(r){ return r.status==='aberto'; }), fi=all.filter(function(r){ return r.status!=='aberto'; });
+  var h='<h2 class="sec">Em andamento <span class="n">'+ab.length+'</span></h2>';
+  h+=ab.length?'<div class="list">'+ab.map(repCard).join('')+'</div>':'<div class="empty">Nenhum relatório em andamento.</div>';
+  h+='<h2 class="sec">Finalizados <span class="n">'+fi.length+'</span></h2>';
+  h+=fi.length?'<div class="list">'+fi.slice(0,80).map(repCard).join('')+'</div>':'<div class="empty">Os relatórios aparecem aqui depois que o PDF é salvo.</div>';
+  return h;
+}
+function viewAjustes(){
+  var c=cfg();
+  var h='<div class="box"><h3>Padrões dos relatórios</h3>'+'<div class="grid2">'+inp('set',c,'conferente','Conferente recebimento (padrão)')+inp('set',c,'matConf','Matrícula do conferente',{mode:'numeric'})+'</div>'+inp('set',c,'unidade','Cliente (almoxarifado atendido)')+inp('set',c,'local','Local da inspeção')+inp('set',c,'codigo','Código do formulário no rodapé',{ph:'Ex.: FO-012-0XX'})+'</div>';
+  var nf=fila().jobs.length;
+  h+='<div class="box"><h3>Sistema</h3>'+(GAS?'<p class="muted" style="margin:0 0 10px">Aberto pelo sistema (Google). Relatórios, fotos e status vão para a planilha do PIM.</p>'
+    :inp('set',c,'urlSistema','Endereço do sistema',{type:'url',ph:'https://script.google.com/macros/s/…/exec'})+'<p class="hint">Cole o endereço /exec do sistema do PIM. Sem endereço, o app funciona sozinho no aparelho, como antes.</p>')
+    +'<p class="muted" style="margin:0 0 10px">'+(nf?plural(nf,'envio na fila','envios na fila'):'Nada na fila de envio')+(Sync.ultimo?' · último envio '+fmtDT(Sync.ultimo):'')+(Sync.erro?' · '+esc(Sync.erro):'')+'</p>'
+    +'<div class="rowbtns">'+(GAS?'':'<button class="btn sec sm" data-a="testeSrv">Testar conexão</button>')+'<button class="btn sec sm" data-a="syncNow">Enviar agora</button><button class="btn sec sm" data-a="pull">Atualizar pátio</button></div></div>';
+  h+='<div class="box"><h3>Backup</h3><p class="hint" style="margin:0 0 10px">O backup é um arquivo .json com relatórios, fotos e o painel. Use para trocar de aparelho ou guardar cópia no Drive.</p><div class="rowbtns"><button class="btn sec sm" data-a="export">Exportar backup</button><label class="btn sec sm" style="position:relative;overflow:hidden">Importar backup<input id="impFile" type="file" accept=".json,application/json" style="position:absolute;inset:0;opacity:0"></label></div></div>';
+  var n=vals(DB.reports).length, ne=vals(DB.equip).length;
+  h+='<div class="box"><h3>Armazenamento</h3><p class="muted" style="margin:0">Modo: <b>'+({idb:'Banco do aparelho (completo)',ls:'Reduzido (localStorage, ~5 MB)',mem:'Somente memória — não salva',carregando:'carregando'})[Store.mode]+'</b> · '+plural(n,'relatório','relatórios')+' · '+plural(ne,'equipamento','equipamentos')+' no histórico.</p></div>';
+  return h;
+}
+
+/* ---------- relatório ---------- */
+function viewReport(){
+  var r=rep(); if(!r){ S.view='home'; return viewHome(); }
+  var tipoLbl=TIPO_REL[r.tipo].lbl;
+  var h=topBar(r.numero,tipoLbl,true)+'<div class="wrap">';
+  if(r.status!=='aberto') return h+viewFinal(r)+'</div>';
+  var st=STEPS[r.tipo], pend=validate(r);
+  h+='<div class="steps">'+st.map(function(s,i){ return '<button class="'+(i===S.step?'on':'')+(stepDone(r,i)&&i!==S.step?' done':'')+'" data-a="step" data-v="'+i+'"><b>'+(stepDone(r,i)&&i!==S.step?'✓':(i+1))+'</b>'+s+'</button>'; }).join('')+'</div>';
+  var fn=[stepDados,stepItens,stepFotos,stepAss,stepFecha][S.step];
+  h+=fn(r,pend)+'</div>';
+  h+='<div class="foot"><div class="foot-in">'+(S.step>0?'<button class="btn sec" data-a="step" data-v="'+(S.step-1)+'">Voltar</button>':'<button class="btn sec" data-a="home">Painel</button>')+(S.step<st.length-1?'<button class="btn" data-a="step" data-v="'+(S.step+1)+'">Avançar</button>':'<button class="btn org" data-a="print"'+(pend.length?' disabled':'')+'>Gerar PDF</button>')+'</div></div>';
+  return h;
+}
+function stepDone(r,i){
+  if(i===0) return !!(r.dataHora&&r.almox&&r.conferente&&r.matConf);
+  if(i===1) return r.itens.length>0 && r.itens.every(function(it){ return !itemPend(r,it).length; });
+  if(i===2) return (r.fotos||[]).length>0;
+  if(i===3) return !!(r.assAlmox&&r.assAlmox.img&&r.assConf&&r.assConf.img);
+  return false;
+}
+/* horário das fotos do relatório: opcional. Mostra de quando são as fotos e deixa mover todas de uma vez
+   (a primeira vai para o horário escolhido e as outras mantêm a diferença entre elas) ou usar no relatório. */
+function todasFotos(r){ var l=[]; (r.itens||[]).forEach(function(it){ (it.fotos||[]).forEach(function(p){ l.push(p); }); }); (r.fotos||[]).forEach(function(p){ l.push(p); }); return l; }
+function fotosHoraBox(r){
+  var l=todasFotos(r).filter(function(p){ return toDate(p.t); }); if(!l.length) return '';
+  var ts=l.map(function(p){ return toDate(p.t).getTime(); }), mi=Math.min.apply(null,ts), ma=Math.max.apply(null,ts), rel=toDate(r.dataHora);
+  var faixa=fmtDT(new Date(mi))+(ma-mi>=60000?' a '+(fmtD(new Date(mi))===fmtD(new Date(ma))?fmtDT(new Date(ma)).slice(11):fmtDT(new Date(ma))):'');
+  var h='<div class="fhora"><div class="fh-l"><b>🕒 Horário das fotos</b><span>'+plural(l.length,'foto','fotos')+' · '+faixa+'</span>';
+  if(rel&&Math.abs(rel-mi)>30*60000&&r.status==='aberto') h+='<button type="button" class="lnk" data-a="fhUsarRel">usar '+fmtDT(new Date(mi))+' como data do relatório</button>';
+  h+='</div>';
+  if(r.status!=='aberto') return h+'</div>';
+  if(!S.fhOpen) return h+'<button type="button" class="btn sec sm" data-a="fhAbrir">Mudar horário</button></div>';
+  return h+'<div class="fh-e"><label for="fh_novo">Horário da 1ª foto</label><input type="datetime-local" id="fh_novo" value="'+esc(dtLocal(new Date(mi)))+'">'+
+    '<p class="muted">As outras fotos acompanham, mantendo a diferença entre elas. Para mudar uma só, toque no horário embaixo da foto.</p>'+
+    '<div class="row"><button type="button" class="btn sec sm" data-a="fhAbrir">Cancelar</button><button type="button" class="btn sm" data-a="fhAplicar">Aplicar às '+l.length+' fotos</button></div></div></div>';
+}
+function stepDados(r){
+  if(r.tipo==='T'||r.tipo==='R') return stepDadosTR(r);
+  var c=cfg(), h='<div class="box"><h3>'+(r.tipo==='E'?'Recebimento no pátio':'Devolução ao almoxarifado')+'</h3>';
+  h+='<div class="grid2">'+inp('rep',r,'numero','Nº do relatório',{ro:true})+inp('rep',r,'dataHora','Data e hora',{type:'datetime-local',req:true})+'</div>'+fotosHoraBox(r);
+  h+='<div class="f"><label>Cliente</label><input type="text" readonly value="'+esc(c.unidade)+'"></div>';
+  h+='<div class="grid2">'+inp('rep',r,'almox',r.tipo==='E'?'Almoxarife que entregou':'Almoxarife que coletou',{req:true})+inp('rep',r,'matricula','Matrícula do almoxarife',{mode:'numeric'})+'</div>';
+  h+='<div class="grid2">'+inp('rep',r,'conferente','Conferente recebimento',{req:true})+inp('rep',r,'matConf','Matrícula do conferente',{req:true,mode:'numeric'})+'</div>';
+  h+=r.tipo==='E'?inp('rep',r,'origem','Área de origem dos equipamentos',{ph:'Ex.: Área 300 – Moagem'}):inp('rep',r,'origem','Área de destino (se informada)');
+  h+=txt('rep',r,'obs','Observações gerais');
+  h+='</div>';
+  h+='<button class="btn red sm" data-a="delRep">'+(S.confirmDel===r.id?'Toque de novo para excluir este relatório':'Excluir relatório em andamento')+'</button>';
+  return h;
+}
+function itemCard(r,it,i){
+  var p=itemPend(r,it), thumb=(it.fotos&&it.fotos[0])?it.fotos[0].src:'';
+  var stripe=''; var chips='';
+  if(r.tipo==='E'){
+    if(it.situacao===SIT_E[1]) stripe='stripe-r'; else if(it.condicao && it.condicao!==COND_E[0]) stripe='stripe-a';
+    if(it.condicao) chips+='<span class="pill '+(it.condicao===COND_E[0]?'grn':it.condicao===COND_E[2]?'red':'amb')+'">'+esc(it.condicao)+'</span>';
+    if(it.situacao===SIT_E[1]) chips+='<span class="pill red">Recusado</span>';
+  } else if(r.tipo==='T'){
+    if(it.servSolic) chips+='<span class="pill">'+esc(it.servSolic.slice(0,40))+'</span>';
+  } else if(r.tipo==='R'){
+    if(it.situacao && it.situacao.indexOf('Sem reparo')===0) stripe='stripe-r'; else if(it.situacao===SIT_R[1]) stripe='stripe-a';
+    if(it.situacao) chips+='<span class="pill '+(it.situacao===SIT_R[0]?'grn':it.situacao===SIT_R[1]?'amb':'red')+'">'+esc(it.situacao.split(' — ')[0])+'</span>';
+  } else {
+    if(it.novo) chips+='<span class="pill p-novo">Novo</span>';
+    if(it.situacao && it.situacao.indexOf('Sem reparo')===0) stripe='stripe-r'; else if(sitRestr(it.situacao)) stripe='stripe-a';
+    if(it.os) chips+='<span class="pill">OS '+esc(it.os)+'</span>';
+    if(it.situacao) chips+='<span class="pill '+(sitOk(it.situacao)?'grn':sitRestr(it.situacao)?'amb':'red')+'">'+esc(it.situacao.split(' — ')[0]+(it.situacao.indexOf('baixa')>0?' · baixa':''))+'</span>';
+  }
+  if(p.length) chips+='<span class="pill amb">'+plural(p.length,'pendência','pendências')+'</span>';
+  return '<button class="card '+stripe+'" data-a="item" data-i="'+i+'"><div class="thumb" style="'+(thumb?'background-image:url('+thumb+')':'')+'">'+(thumb?'':'sem foto')+'</div><div class="cbody"><div class="ct">'+(i+1)+'. '+esc(it.descricao||'Equipamento sem descrição')+'</div><div class="cs">'+esc([it.marca,it.modelo].filter(Boolean).join(' ')||'—')+' · Pat. '+esc(it.semPat?'sem nº':(it.patrimonio||'—'))+' · '+(it.qtd||0)+' '+esc(it.un||'UN')+'</div><div class="cm">'+chips+'</div></div></button>';
+}
+function stepItens(r){
+  var h='';
+  var n=r.itens.length, ok=r.itens.filter(function(it){ return !itemPend(r,it).length; }).length;
+  h+='<div class="summary"><span class="pill">'+plural(n,'equipamento','equipamentos')+'</span><span class="pill grn">'+ok+' completos</span>'+(n-ok?'<span class="pill amb">'+(n-ok)+' com pendência</span>':'')+'</div>';
+  if(n) h+='<div class="list" style="margin-bottom:12px">'+r.itens.map(function(it,i){ return itemCard(r,it,i); }).join('')+'</div>';
+  else h+='<div class="empty" style="margin-bottom:12px">'+({E:'Lance cada equipamento entregue pelo almoxarife: marca, modelo, patrimônio, condição visual e fotos.',S:'Selecione os equipamentos liberados que o almoxarife está coletando.',T:'Selecione os equipamentos do pátio que vão para o terceiro.',R:'Selecione os equipamentos que o terceiro está devolvendo.'})[r.tipo]+'</div>';
+  if(r.tipo==='E') h+='<button class="btn full" data-a="addItem">+ Adicionar equipamento</button>';
+  else if(r.tipo==='T'||r.tipo==='R') h+='<button class="btn full" data-a="pick">Selecionar do painel</button>';
+  else h+='<div class="rowbtns"><button class="btn" style="flex:1" data-a="pick">Selecionar do painel</button><button class="btn sec" data-a="addNovo">Equipamento novo</button><button class="btn sec" data-a="addManual">Outro sem entrada</button></div>';
+  return h;
+}
+function stepFotos(r){
+  var h='<div class="box"><h3>'+({E:'Fotos do lote recebido',S:'Fotos do lote na saída',T:'Fotos do lote enviado ao terceiro',R:'Fotos do lote devolvido pelo terceiro'})[r.tipo]+'</h3><p class="hint">Opcional. Visão geral dos equipamentos juntos (carrinho, palete, bancada). As fotos de cada equipamento ficam no próprio item.</p>';
+  h+=photosBlock('rep',r.fotos,'fotos')+'</div>';
+  return h;
+}
+function sigBox(r,key,label,who){
+  var a=r[key];
+  return '<button class="sigbox'+(a&&a.img?' ok':'')+'" data-a="sign" data-k="'+key+'"><span class="lbl">'+esc(label)+' <i style="color:var(--vermelho);font-style:normal">*</i></span>'+(a&&a.img?'<img src="'+a.img+'" alt="Assinatura"><span class="who">'+esc(a.nome)+' · '+fmtDT(a.t)+' · tocar para refazer</span>':'<span class="who">Tocar para assinar'+(who?' — '+esc(who):'')+'</span>')+'</button>';
+}
+function stepAss(r){
+  var h='<div class="box"><h3>Assinaturas</h3><p class="hint">'+({E:'O almoxarife assina declarando que entregou os equipamentos nas condições registradas nas fotos.',S:'O almoxarife assina declarando que coletou os equipamentos nas condições registradas nas fotos de saída.',T:'Quem retira pelo terceiro assina declarando que recebeu os equipamentos nas condições registradas nas fotos.',R:'Quem entrega pelo terceiro assina declarando que devolveu os equipamentos nas condições registradas nas fotos.'})[r.tipo]+'</p>';
+  h+=sigBox(r,'assAlmox',rotAssA(r.tipo),r.almox);
+  h+=sigBox(r,'assConf',rotAssC(r.tipo),r.conferente);
+  return h+'</div>';
+}
+function stepFecha(r,pend){
+  var h='';
+  h+='<div class="box"><h3>Resumo</h3><p style="margin:0 0 6px">'+esc(resumo(r))+'</p></div>';
+  if(pend.length) h+='<div class="box"><h3>Falta para gerar o PDF</h3><ul class="pendlist">'+pend.map(function(p){ return '<li>'+esc(p)+'</li>'; }).join('')+'</ul></div>';
+  else h+='<div class="okbanner">Tudo preenchido. Toque em <b>Gerar PDF</b>, escolha “Salvar como PDF” e confirme quando o arquivo estiver salvo. O relatório só é finalizado depois da confirmação.</div>';
+  h+='<p class="muted">Nome sugerido do arquivo: <b>'+esc(fileName(r))+'.pdf</b></p>';
+  return h;
+}
+function viewFinal(r){
+  var h='<div class="okbanner">Relatório finalizado em '+fmtDT(r.finalizado)+'.</div>';
+  h+='<div class="rowbtns" style="margin-bottom:12px"><button class="btn org" data-a="print">Gerar PDF novamente</button><button class="btn sec" data-a="home">Voltar ao painel</button></div>';
+  h+='<div class="preview">'+buildPrint(r)+'</div>';
+  return h;
+}
+
+/* ---------- textos de resumo ---------- */
+function resumo(r){
+  var n=r.itens.length; if(!n) return 'Nenhum equipamento lançado.';
+  var tq=r.itens.reduce(function(s,i){ return s+(+i.qtd||0); },0);
+  if(r.tipo==='E'){
+    var lib=r.itens.filter(function(i){ return i.situacao===SIT_E[0]; }).length, rec=n-lib;
+    var av=r.itens.filter(function(i){ return i.condicao && i.condicao!==COND_E[0]; }).length;
+    return plural(n,'equipamento','equipamentos')+' ('+tq+' un.) · '+lib+' liberado'+(lib===1?'':'s')+' para manutenção'+(rec?' · '+rec+' recusado'+(rec===1?'':'s'):'')+' · '+(av?plural(av,'com avaria visual','com avaria visual'):'sem avaria visual');
+  }
+  if(r.tipo==='T') return plural(n,'equipamento enviado','equipamentos enviados')+' ('+tq+' un.) para '+(r.terceiro||'terceiro')+(r.prevRetorno?' · previsão de retorno '+fmtD(r.prevRetorno):'');
+  if(r.tipo==='R'){ var okr=r.itens.filter(function(i){ return i.situacao===SIT_R[0]; }).length, sr2=r.itens.filter(function(i){ return i.situacao&&i.situacao.indexOf('Sem reparo')===0; }).length;
+    return plural(n,'equipamento devolvido','equipamentos devolvidos')+' por '+(r.terceiro||'terceiro')+' ('+tq+' un.) · '+okr+' reparado'+(okr===1?'':'s')+(sr2?' · '+sr2+' sem reparo':''); }
+  var ok=r.itens.filter(function(i){ return sitOk(i.situacao); }).length, rs=r.itens.filter(function(i){ return sitRestr(i.situacao); }).length, sr=r.itens.filter(function(i){ return i.situacao&&i.situacao.indexOf('Sem reparo')===0; }).length;
+  return plural(n,'equipamento devolvido','equipamentos devolvidos')+' ('+tq+' un.) · '+ok+' operaciona'+(ok===1?'l':'is')+(rs?' · '+rs+' com restrição':'')+(sr?' · '+sr+' sem reparo':'');
+}
+function fileName(r){ return 'PIM_'+(TIPO_REL[r.tipo]||TIPO_REL.S).arq+'_'+r.numero.replace(/^PIM-[ESTR]-/,'')+'_'+isoDay(r.dataHora); }
+
+/* ---------- PDF ---------- */
+function tag(t,cls){ return '<span class="ptag '+(cls||'')+'">'+esc(t)+'</span>'; }
+function buildPrint(r){
+  r=normRep(r);
+  if(r.tipo==='T'||r.tipo==='R') return buildPrintTR(r);
+  var c=r.cfgSnap||cfg(), E=r.tipo==='E';
+  var h='<div class="pr">';
+  h+='<div class="pr-h"><img src="'+LOGO+'" alt="Parex"><div class="t"><b>Relatório Fotográfico de Manutenção PIM</b><span>'+(E?'Entrada · recebimento para manutenção':'Saída · devolução ao almoxarifado')+'</span></div><div class="n"><b>'+esc(r.numero)+'</b><span>'+fmtDT(r.dataHora)+'</span></div></div><div class="pr-band"></div>';
+  var meta=[['Cliente',c.unidade],['Local',c.local],['Data / hora',fmtDT(r.dataHora)],
+    [E?'Almoxarife (entregou)':'Almoxarife (coletou)',r.almox],['Matrícula almoxarife',up(r.matricula)||'—'],[E?'Área de origem':'Área de destino',r.origem||'—'],
+    ['Conferente recebimento',r.conferente],['Matrícula conferente',up(r.matConf)||'—'],['Equipamentos / quantidade',plural(r.itens.length,'equipamento','equipamentos')+' · '+r.itens.reduce(function(s,i){ return s+(+i.qtd||0); },0)+' un.']];
+  h+='<div class="pr-meta">'+meta.map(function(m){ return '<div><label>'+esc(m[0])+'</label><span>'+esc(m[1]||'—')+'</span></div>'; }).join('')+'</div>';
+
+  /* tabela */
+  h+='<h4>Equipamentos <small>'+esc(resumo(r))+'</small></h4>';
+  if(E){
+    h+='<table class="pt"><colgroup><col style="width:5%"><col style="width:33%"><col style="width:14%"><col style="width:7%"><col style="width:7%"><col style="width:16%"><col style="width:18%"></colgroup><thead><tr><th>#</th><th>Equipamento</th><th>Patrimônio</th><th class="num">Qtd.</th><th>Un.</th><th>Condição visual</th><th>Situação</th></tr></thead><tbody>';
+    r.itens.forEach(function(it,i){
+      var rc=it.situacao===SIT_E[1]?'r':(it.condicao&&it.condicao!==COND_E[0]?'a':'');
+      var sub=[it.marca,up(it.modelo).replace(/,$/,'')].filter(Boolean).join(' ')+(it.serie?' · S/N '+up(it.serie):'');
+      var extra=it.defeito?'Defeito informado: '+it.defeito:'';
+      h+='<tr class="'+rc+'"><td>'+(i+1)+'</td><td>'+esc(it.descricao)+'<span class="sub">'+esc(sub)+'</span>'+(extra?'<span class="sub">'+esc(extra)+'</span>':'')+'</td><td>'+esc(it.semPat?'sem nº':it.patrimonio)+'</td><td class="num">'+esc(it.qtd)+'</td><td>'+esc(it.un)+'</td><td>'+tag(it.condicao,it.condicao===COND_E[0]?'g':it.condicao===COND_E[2]?'r':'a')+'</td><td>'+(it.situacao===SIT_E[0]?tag('Liberado p/ manutenção','b'):tag('Recusado','r'))+'</td></tr>';
+    });
+  } else {
+    h+='<table class="pt"><colgroup><col style="width:5%"><col style="width:30%"><col style="width:13%"><col style="width:12%"><col style="width:9%"><col style="width:13%"><col style="width:18%"></colgroup><thead><tr><th>#</th><th>Equipamento</th><th>Patrimônio</th><th>OS SGMAN</th><th class="num">Dias PIM</th><th>Teste</th><th>Situação</th></tr></thead><tbody>';
+    r.itens.forEach(function(it,i){
+      var rc=it.situacao&&it.situacao.indexOf('Sem reparo')===0?'r':(sitRestr(it.situacao)?'a':'');
+      var sub=[it.marca,it.modelo].filter(Boolean).join(' ')+' · '+(it.qtd||1)+' '+(it.un||'UN');
+      var ent=it.novo?'Equipamento novo — preparação (sem entrada)':it.entradaNum?'Entrada '+it.entradaNum+' em '+fmtD(it.entradaData):'Sem relatório de entrada no app';
+      var d=it.entradaData?daysBetween(it.entradaData,r.dataHora):'—';
+      h+='<tr class="'+rc+'"><td>'+(i+1)+'</td><td>'+esc(it.descricao)+'<span class="sub">'+esc(sub)+'</span><span class="sub">'+esc(ent)+'</span><span class="sub">Serviço: '+esc(it.servico)+'</span></td><td>'+esc(it.semPat?'sem nº':it.patrimonio)+'</td><td>'+(it.semOS?'sem OS<span class="sub">'+esc(it.semOSTipo||'')+'</span>':esc(it.os)+(it.custoLancado?'<span class="sub">custo lançado</span>':''))+'</td><td class="num">'+d+'</td><td>'+tag(it.teste,it.teste===TESTE_S[0]?'g':it.teste===TESTE_S[1]?'a':'')+'</td><td>'+tag(it.situacao,sitOk(it.situacao)?'g':sitRestr(it.situacao)?'a':'r')+'</td></tr>';
+    });
+  }
+  h+='</tbody></table>';
+
+  /* ocorrências */
+  var nc=[];
+  r.itens.forEach(function(it,i){
+    var nm='Item '+(i+1)+' · '+it.descricao+' · Pat. '+(it.semPat?'sem nº':it.patrimonio);
+    if(E){
+      if(it.situacao===SIT_E[1]) nc.push('<div class="pnc"><b>Recusado — '+esc(nm)+'.</b> '+esc(it.motivo)+'</div>');
+      if(it.condicao&&it.condicao!==COND_E[0]) nc.push('<div class="pnc '+(it.condicao===COND_E[2]?'':'a')+'"><b>'+esc(it.condicao)+' — '+esc(nm)+'.</b> '+esc(it.avaria)+'</div>');
+    } else if(it.situacao&&!sitOk(it.situacao)){
+      nc.push('<div class="pnc '+(sitRestr(it.situacao)?'a':'')+'"><b>'+esc(it.situacao)+' — '+esc(nm)+'.</b> '+esc(it.obs)+'</div>');
+    }
+  });
+  if(nc.length) h+='<h4>Ocorrências <small>avarias, recusas e restrições</small></h4>'+nc.join('');
+
+  /* registro fotográfico por item */
+  h+='<h4>Registro fotográfico <small>'+(E?'condição na chegada ao PIM':'condição na saída do PIM')+'</small></h4>';
+  r.itens.forEach(function(it,i){
+    var inf=[];
+    inf.push('<div><em>Marca / modelo:</em> '+esc([it.marca,up(it.modelo)].filter(Boolean).join(' ')||'—')+'</div>');
+    inf.push('<div><em>Patrimônio / série:</em> '+esc((it.semPat?'sem nº':up(it.patrimonio))+(it.serie?' · S/N '+up(it.serie):''))+'</div>');
+    if(it.acessorios) inf.push('<div><em>Acessórios:</em> '+esc(it.acessorios)+'</div>');
+    if(E){
+      if(it.defeito) inf.push('<div><em>Defeito informado:</em> '+esc(it.defeito)+'</div>');
+      if(it.reinc) inf.push('<div><em>Reincidência:</em> '+esc(it.reinc)+'</div>');
+    } else {
+      inf.push(it.semOS?'<div><em>OS SGMAN:</em> sem OS — '+esc(semOSTexto(it))+'</div>':'<div><em>OS SGMAN:</em> '+esc(it.os)+' · custo '+(it.custoLancado?'lançado':'NÃO lançado')+'</div>');
+      inf.push('<div><em>'+(it.novo?'Preparação feita':'Serviço executado')+':</em> '+esc(it.servico)+'</div>');
+      if(it.novo) inf.push('<div><em>Origem:</em> equipamento novo, chegou direto para preparação</div>');
+      if(it.condEntrada) inf.push('<div><em>Condição na entrada:</em> '+esc(it.condEntrada)+'</div>');
+    }
+    if(it.obs && E) inf.push('<div><em>Obs.:</em> '+esc(it.obs)+'</div>');
+    var st=E?(it.situacao===SIT_E[0]?tag(it.condicao,it.condicao===COND_E[0]?'g':it.condicao===COND_E[2]?'r':'a'):tag('Recusado','r')):tag(it.situacao,sitOk(it.situacao)?'g':sitRestr(it.situacao)?'a':'r');
+    h+='<div class="pitem"><div class="hd"><b>'+(i+1)+'. '+esc(it.descricao)+'</b>'+st+'</div><div class="inf">'+inf.join('')+'</div><div class="pgrid">';
+    (it.fotos||[]).forEach(function(p,j){ h+='<figure><div class="pi"><img src="'+p.src+'" alt=""></div><figcaption>'+capFoto('Foto '+(i+1)+'.'+(j+1),p)+'</figcaption></figure>'; });
+    h+='</div></div>';
+  });
+  if(r.fotos&&r.fotos.length){
+    h+='<div class="pitem"><div class="hd"><b>Visão geral do lote</b></div><div class="pgrid">';
+    r.fotos.forEach(function(p,j){ h+='<figure><div class="pi"><img src="'+p.src+'" alt=""></div><figcaption>'+capFoto('Geral '+(j+1),p)+'</figcaption></figure>'; });
+    h+='</div></div>';
+  }
+  if(r.obs) h+='<h4>Observações</h4><div class="pobs">'+esc(r.obs)+'</div>';
+
+  h+='<h4>Assinaturas</h4><p class="pdecl">'+(E?'Declaro que entreguei ao Pátio de Manutenção PIM os equipamentos relacionados neste relatório, nas quantidades e condições registradas nas fotos.':'Declaro que coletei no Pátio de Manutenção PIM os equipamentos relacionados neste relatório, nas quantidades e condições registradas nas fotos de saída.')+'</p>';
+  function sg(a,lbl,mat){ return '<div class="img">'+(a&&a.img?'<img src="'+a.img+'" alt="">':'')+'</div><div>'+esc(a?a.nome:'')+(mat?' · Mat. '+esc(up(mat)):'')+'<small>'+esc(lbl)+(a&&a.t?' · '+fmtDT(a.t):'')+'</small></div>'; }
+  h+='<div class="psig"><div style="border:0;padding:0">'+sg(r.assAlmox,E?'Almoxarife — entregou':'Almoxarife — coletou',r.matricula)+'</div><div style="border:0;padding:0">'+sg(r.assConf,'Conferente recebimento — '+(E?'recebeu':'liberou'),r.matConf)+'</div></div>';
+  h+='<div class="pfoot"><span>'+esc(c.codigo?c.codigo+' · ':'')+'Relatório Fotográfico de Manutenção PIM</span><span>'+esc(r.numero)+'</span></div>';
+  return h+'</div>';
+}
+
+/* envio e retorno de terceiro: mesmo padrão visual da entrada/saída */
+function buildPrintTR(r){
+  var c=r.cfgSnap||cfg(), T=r.tipo==='T';
+  var h='<div class="pr">';
+  h+='<div class="pr-h"><img src="'+LOGO+'" alt="Parex"><div class="t"><b>Relatório Fotográfico de Manutenção PIM</b><span>'+(T?'Envio · saída para manutenção em terceiro':'Retorno · volta da manutenção em terceiro')+'</span></div><div class="n"><b>'+esc(r.numero)+'</b><span>'+fmtDT(r.dataHora)+'</span></div></div><div class="pr-band"></div>';
+  var meta=[['Empresa terceira',r.terceiro],['Local',c.local],['Data / hora',fmtDT(r.dataHora)],
+    [T?'Retirado por (terceiro)':'Entregue por (terceiro)',r.almox],['Documento',up(r.matricula)||'—'],[T?'NF de remessa':'NF de retorno',r.docRemessa||'—'],
+    ['Responsável do PIM',r.conferente],['Matrícula',up(r.matConf)||'—'],[T?'Previsão de retorno':'Equipamentos / quantidade',T?(r.prevRetorno?fmtD(r.prevRetorno):'—'):plural(r.itens.length,'equipamento','equipamentos')+' · '+r.itens.reduce(function(s,i){ return s+(+i.qtd||0); },0)+' un.']];
+  h+='<div class="pr-meta">'+meta.map(function(m){ return '<div><label>'+esc(m[0])+'</label><span>'+esc(m[1]||'—')+'</span></div>'; }).join('')+'</div>';
+  h+='<h4>Equipamentos <small>'+esc(resumo(r))+'</small></h4>';
+  h+='<table class="pt"><colgroup><col style="width:5%"><col style="width:30%"><col style="width:13%"><col style="width:7%"><col style="width:'+(T?'45':'25')+'%">'+(T?'':'<col style="width:20%">')+'</colgroup><thead><tr><th>#</th><th>Equipamento</th><th>Patrimônio</th><th class="num">Qtd.</th><th>'+(T?'Serviço solicitado':'Serviço executado pelo terceiro')+'</th>'+(T?'':'<th>Situação</th>')+'</tr></thead><tbody>';
+  r.itens.forEach(function(it,i){
+    var rc=!T&&it.situacao&&it.situacao.indexOf('Sem reparo')===0?'r':(!T&&it.situacao===SIT_R[1]?'a':'');
+    var sub=[it.marca,up(it.modelo)].filter(Boolean).join(' ')+(it.entradaNum?' · entrada '+it.entradaNum:'');
+    h+='<tr class="'+rc+'"><td>'+(i+1)+'</td><td>'+esc(it.descricao)+'<span class="sub">'+esc(sub)+'</span></td><td>'+esc(it.semPat?'sem nº':it.patrimonio)+'</td><td class="num">'+esc(it.qtd)+'</td><td>'+esc(T?it.servSolic:it.servico)+'</td>'+(T?'':'<td>'+tag(it.situacao,it.situacao===SIT_R[0]?'g':it.situacao===SIT_R[1]?'a':'r')+'</td>')+'</tr>';
+  });
+  h+='</tbody></table>';
+  var nc=[]; if(!T) r.itens.forEach(function(it,i){ if(it.situacao&&it.situacao!==SIT_R[0]) nc.push('<div class="pnc '+(it.situacao===SIT_R[1]?'a':'')+'"><b>'+esc(it.situacao)+' — Item '+(i+1)+' · '+esc(it.descricao)+'.</b> '+esc(it.obs)+'</div>'); });
+  if(nc.length) h+='<h4>Ocorrências <small>restrições e sem reparo</small></h4>'+nc.join('');
+  h+='<h4>Registro fotográfico <small>'+(T?'condição na saída para o terceiro':'condição no retorno do terceiro')+'</small></h4>';
+  r.itens.forEach(function(it,i){
+    var inf=['<div><em>Marca / modelo:</em> '+esc([it.marca,up(it.modelo)].filter(Boolean).join(' ')||'—')+'</div>','<div><em>Patrimônio / série:</em> '+esc((it.semPat?'sem nº':up(it.patrimonio))+(it.serie?' · S/N '+up(it.serie):''))+'</div>'];
+    if(it.acessorios) inf.push('<div><em>Acessórios:</em> '+esc(it.acessorios)+'</div>');
+    if(T){ inf.push('<div><em>Serviço solicitado:</em> '+esc(it.servSolic)+'</div>'); if(it.os) inf.push('<div><em>OS SGMAN:</em> '+esc(it.os)+'</div>'); if(it.obs) inf.push('<div><em>Obs.:</em> '+esc(it.obs)+'</div>'); }
+    else { if(it.servSolic) inf.push('<div><em>Serviço solicitado:</em> '+esc(it.servSolic)+'</div>'); inf.push('<div><em>Serviço executado:</em> '+esc(it.servico)+'</div>'); if(it.terceiroNum) inf.push('<div><em>Envio:</em> '+esc(it.terceiroNum)+' em '+fmtD(it.terceiroData)+'</div>'); }
+    h+='<div class="pitem"><div class="hd"><b>'+(i+1)+'. '+esc(it.descricao)+'</b>'+(T?tag('Enviado','b'):tag(it.situacao,it.situacao===SIT_R[0]?'g':it.situacao===SIT_R[1]?'a':'r'))+'</div><div class="inf">'+inf.join('')+'</div><div class="pgrid">';
+    (it.fotos||[]).forEach(function(p,j){ h+='<figure><div class="pi"><img src="'+p.src+'" alt=""></div><figcaption>'+capFoto('Foto '+(i+1)+'.'+(j+1),p)+'</figcaption></figure>'; });
+    h+='</div></div>';
+  });
+  if(r.fotos&&r.fotos.length){ h+='<div class="pitem"><div class="hd"><b>Visão geral do lote</b></div><div class="pgrid">'; r.fotos.forEach(function(p,j){ h+='<figure><div class="pi"><img src="'+p.src+'" alt=""></div><figcaption>'+capFoto('Geral '+(j+1),p)+'</figcaption></figure>'; }); h+='</div></div>'; }
+  if(r.obs) h+='<h4>Observações</h4><div class="pobs">'+esc(r.obs)+'</div>';
+  h+='<h4>Assinaturas</h4><p class="pdecl">'+(T?'Declaro que retirei do Pátio de Manutenção PIM, para manutenção em '+esc(r.terceiro||'terceiro')+', os equipamentos relacionados neste relatório, nas quantidades e condições registradas nas fotos.':'Declaro que devolvi ao Pátio de Manutenção PIM, em nome de '+esc(r.terceiro||'terceiro')+', os equipamentos relacionados neste relatório, nas quantidades e condições registradas nas fotos.')+'</p>';
+  function sg(a,lbl,mat){ return '<div class="img">'+(a&&a.img?'<img src="'+a.img+'" alt="">':'')+'</div><div>'+esc(a?a.nome:'')+(mat?' · '+esc(up(mat)):'')+'<small>'+esc(lbl)+(a&&a.t?' · '+fmtDT(a.t):'')+'</small></div>'; }
+  h+='<div class="psig"><div style="border:0;padding:0">'+sg(r.assAlmox,rotAssA(r.tipo)+' · '+(r.terceiro||''),r.matricula)+'</div><div style="border:0;padding:0">'+sg(r.assConf,rotAssC(r.tipo),r.matConf?'Mat. '+r.matConf:'')+'</div></div>';
+  h+='<div class="pfoot"><span>'+esc(c.codigo?c.codigo+' · ':'')+'Relatório Fotográfico de Manutenção PIM</span><span>'+esc(r.numero)+'</span></div>';
+  return h+'</div>';
+}
+function doPrint(){
+  var r=rep(); if(!r) return;
+  if(r.status==='aberto' && validate(r).length){ toast('Ainda há pendências.'); return; }
+  $('#print').innerHTML=buildPrint(r);
+  var c=cfg(), ref=((c.codigo?c.codigo+' · ':'')+'Relatório Fotográfico de Manutenção PIM · '+r.numero).replace(/["\\]/g,'');
+  var ps=$('#pgstyle'); if(!ps){ ps=document.createElement('style'); ps.id='pgstyle'; document.head.appendChild(ps); }
+  ps.textContent='@page{@bottom-left{content:"'+ref+'";font:7.5pt Arial,sans-serif;color:#75787B}@bottom-right{content:"pág. " counter(page) " de " counter(pages);font:7.5pt Arial,sans-serif;color:#75787B}}';
+  var old=document.title; document.title=fileName(r);
+  document.body.classList.add('printing');
+  setTimeout(function(){
+    try{ window.print(); }catch(e){ toast('Não foi possível abrir a impressão.'); }
+    setTimeout(function(){ document.title=old; },1500);
+    if(r.status==='aberto'){ S.sheet={type:'confirmPrint'}; renderSheet(); }
+  },350);
+}
+window.addEventListener('afterprint',function(){ document.body.classList.remove('printing'); });
+
+/* ---------- folhas (sheets) ---------- */
+function sheetWrap(title,body,foot){ return '<div class="sh" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><div class="sh-h"><b>'+esc(title)+'</b><button data-a="close" aria-label="Fechar">×</button></div><div class="sh-b">'+body+'</div>'+(foot?'<div class="sh-f">'+foot+'</div>':'')+'</div>'; }
+
+function sheetItemE(){
+  var d=S.draft, r=rep(), h='';
+  var hist=history(d.patrimonio,null);
+  if(hist.length){
+    var u=hist[0];
+    d.reinc=(hist.length+1)+'ª entrada no PIM · anterior '+(u.entradaNum||'')+' em '+fmtD(u.entradaData)+(u.os?' (OS '+u.os+')':'');
+    h+='<div class="recur"><b>Reincidência:</b> este patrimônio já passou '+plural(hist.length,'vez','vezes')+' pelo PIM. Última entrada '+esc(u.entradaNum)+' em '+fmtD(u.entradaData)+(u.os?' · OS '+esc(u.os):'')+(u.status!=='entregue'?' · <b>ainda consta no pátio ('+ST[u.status].curto+')</b>':'')+'.</div>';
+  } else d.reinc='';
+  h+='<div class="box"><h3>Identificação</h3>';
+  h+='<div class="grid2">'+inp('draft',d,'patrimonio','Nº de patrimônio ou frota',{req:!d.semPat,rr:true,ph:'Digite e o SGMAN preenche'})+inp('draft',d,'serie','Nº de série')+'</div>'+sgBoxHtml(d);
+  h+=inp('draft',d,'descricao','Equipamento',{req:true,list:'dl-desc',ph:'Ex.: Esmerilhadeira angular 7"'});
+  h+='<div class="grid2">'+inp('draft',d,'marca','Marca',{req:true,list:'dl-marca'})+inp('draft',d,'modelo','Modelo',{req:true,ph:'Ex.: GWS 22-180'})+'</div>';
+  h+=chk('draft',d,'semPat','Equipamento sem plaqueta de patrimônio');
+  h+='<div class="grid3">'+inp('draft',d,'acessorios','Acessórios que acompanham',{ph:'Ex.: punho, chave, disco'})+inp('draft',d,'qtd','Qtd.',{type:'number',req:true,mode:'decimal'})+sel('draft',d,'un','Un.',UNS,{blank:false})+'</div>';
+  h+=inp('draft',d,'defeito','Defeito informado pelo almoxarifado',{ph:'Ex.: não liga, faísca no motor'})+'</div>';
+  h+='<div class="box"><h3>Inspeção visual de recebimento</h3>'+seg('draft',d,'condicao','Condição visual',COND_E,{req:true,tone:['','warn','bad','warn']});
+  if(d.condicao && d.condicao!==COND_E[0]) h+=txt('draft',d,'avaria','Descrição da avaria',{req:true,ph:'Onde está, o que falta, o que está quebrado. Fotografe de perto.'});
+  h+='<div class="f"><label>Fotos do equipamento <i style="color:var(--vermelho);font-style:normal">*</i></label></div><p class="hint">Inclua uma foto geral, a plaqueta de patrimônio e cada avaria.</p>'+photosBlock('draft',d.fotos,'fotos')+'</div>';
+  h+='<div class="box"><h3>Situação</h3>'+seg('draft',d,'situacao','Destino',SIT_E,{req:true,tone:['','bad']});
+  if(d.situacao===SIT_E[1]) h+=txt('draft',d,'motivo','Motivo da recusa',{req:true,ph:'Ex.: equipamento de terceiro, sem condição de reparo no PIM'});
+  h+=txt('draft',d,'obs','Observação do conferente')+'</div>';
+  var p=itemPend(r,d);
+  if(p.length) h+='<p class="muted">Pendente: '+esc(p.join(', '))+'.</p>';
+  var idx=S.sheet.i;
+  return sheetWrap(idx===null?'Novo equipamento':'Item '+(idx+1),h,(idx!==null?'<button class="btn red" data-a="delItem">Remover</button>':'')+(idx===null?'<button class="btn sec" data-a="saveItem" data-v="again">Salvar e lançar outro</button>':'')+'<button class="btn" data-a="saveItem">Salvar</button>');
+}
+function blankNovo(){ return {id:uid('i'),eqId:null,novo:true,descricao:'',marca:'',modelo:'',patrimonio:'',serie:'',semPat:false,qtd:1,un:'UN',os:'',servNovo:[],servDet:'',servico:'',custoLancado:false,teste:'',situacao:'',acessorios:'',obs:'',fotos:[]}; }
+function sheetItemNovo(){
+  var d=S.draft, r=rep();
+  var h='<div class="box"><h3>Equipamento novo</h3><p class="hint">Chegou direto para preparação: não precisa de relatório de entrada.</p>'+inp('draft',d,'descricao','Equipamento',{req:true,list:'dl-desc'})+
+    '<div class="grid2">'+inp('draft',d,'marca','Marca',{list:'dl-marca'})+inp('draft',d,'modelo','Modelo')+'</div><div class="grid2">'+inp('draft',d,'patrimonio','Nº de patrimônio / TAG',{req:!d.semPat,rr:true})+inp('draft',d,'serie','Nº de série',{req:!!d.semPat})+'</div>'+sgBoxHtml(d)+
+    chk('draft',d,'semPat','Ainda sem plaqueta de patrimônio')+'<div class="grid2">'+inp('draft',d,'qtd','Qtd.',{type:'number',mode:'decimal'})+sel('draft',d,'un','Un.',UNS,{blank:false})+'</div>'+inp('draft',d,'acessorios','Acessórios que acompanham')+'</div>';
+  h+='<div class="box"><h3>O que foi feito <i style="color:var(--vermelho);font-style:normal">*</i></h3><div class="chips">'+SERV_NOVO.map(function(s){ var on=(d.servNovo||[]).indexOf(s)>=0; return '<button type="button" class="chipb'+(on?' on':'')+'" data-a="servNovo" data-v="'+esc(s)+'" aria-pressed="'+on+'">'+(on?'✓ ':'')+esc(s)+'</button>'; }).join('')+'</div>'+
+    txt('draft',d,'servDet','Detalhes'+((d.servNovo||[]).indexOf('Outro')>=0?'':' (opcional)'),{req:(d.servNovo||[]).indexOf('Outro')>=0,ph:'Ex.: plugue 2P+T 20A, TAG MO-145'})+
+    inp('draft',d,'os','Nº da OS no SGMAN (se houver)',{mode:'numeric'})+(d.os?'':'<p class="hint" style="margin-top:-4px">Sem OS: fica registrado como “Equipamento novo — preparação para uso”.</p>')+
+    seg('draft',d,'teste','Teste funcional',TESTE_S,{req:true,tone:['','warn','']})+'</div>';
+  h+='<div class="box"><h3>Liberação para o almoxarifado</h3>'+seg('draft',d,'situacao','Situação',SIT_NOVO,{req:true,tone:['','warn']});
+  if(d.situacao===SIT_NOVO[1]) h+=txt('draft',d,'obs','Observação',{req:true,ph:'Descreva a restrição de uso'});
+  h+='<div class="f"><label>Fotos <i style="color:var(--vermelho);font-style:normal">*</i></label></div><p class="hint">Geral, plaqueta/TAG e o que foi instalado (plugue, etiqueta…).</p>'+photosBlock('draft',d.fotos,'fotos')+'</div>';
+  var p=itemPend(r,d); if(p.length) h+='<p class="muted">Pendente: '+esc(p.join(', '))+'.</p>';
+  var idx=S.sheet.i;
+  return sheetWrap(idx===null?'Equipamento novo':'Item '+(idx+1),h,(idx!==null?'<button class="btn red" data-a="delItem">Remover</button>':'')+'<button class="btn" data-a="saveItem">Salvar</button>');
+}
+function sheetItemS(){
+  if(S.draft&&S.draft.novo) return sheetItemNovo();
+  var d=S.draft, r=rep(), h='';
+  var e=d.eqId?DB.equip[d.eqId]:null;
+  if(e){
+    h+='<div class="box"><h3>'+esc(d.descricao)+'</h3><p class="muted" style="margin:0">'+esc([d.marca,d.modelo].filter(Boolean).join(' '))+' · Pat. '+esc(d.patrimonio||'sem nº')+' · '+(d.qtd||1)+' '+esc(d.un||'UN')+'<br>Entrada '+esc(d.entradaNum)+' em '+fmtD(d.entradaData)+' · '+daysBetween(d.entradaData,r.dataHora)+' dias no PIM · condição na entrada: '+esc(d.condEntrada||'—')+'</p></div>';
+  } else {
+    h+='<div class="box"><h3>Identificação</h3><p class="hint">Equipamento sem relatório de entrada neste app.</p>'+'<div class="grid2">'+inp('draft',d,'patrimonio','Nº de patrimônio ou frota',{req:!d.semPat,rr:true,ph:'Digite e o SGMAN preenche'})+inp('draft',d,'serie','Nº de série')+'</div>'+sgBoxHtml(d)+inp('draft',d,'descricao','Equipamento',{req:true,list:'dl-desc'})+'<div class="grid2">'+inp('draft',d,'marca','Marca',{list:'dl-marca'})+inp('draft',d,'modelo','Modelo')+'</div>'+chk('draft',d,'semPat','Sem plaqueta de patrimônio')+'<div class="grid2">'+inp('draft',d,'qtd','Qtd.',{type:'number',mode:'decimal'})+sel('draft',d,'un','Un.',UNS,{blank:false})+'</div></div>';
+  }
+  h+='<div class="box"><h3>Manutenção</h3>'+(d.semOS?inp('draft',d,'acessorios','Acessórios devolvidos'):'<div class="grid2">'+inp('draft',d,'os','Nº da OS no SGMAN',{req:true,mode:'numeric'})+inp('draft',d,'acessorios','Acessórios devolvidos')+'</div>'+osInfoHtml(d,d.patrimonio))+semOSBox(d);
+  h+=txt('draft',d,'servico','Serviço executado',{req:true,ph:'Ex.: troca de escovas e rolamento, teste em carga'});
+  if(!d.semOS) h+=chk('draft',d,'custoLancado','Custo da manutenção <b>lançado no SGMAN</b>');
+  h+=seg('draft',d,'teste','Teste funcional',TESTE_S,{req:true,tone:['','warn','']})+'</div>';
+  h+='<div class="box"><h3>Condição de saída</h3>'+seg('draft',d,'situacao','Situação',SIT_S,{req:true,tone:['','warn','bad','bad']});
+  if(d.situacao && !sitOk(d.situacao)) h+=txt('draft',d,'obs','Observação',{req:true,ph:d.situacao===SIT_S[2]?'Motivo técnico para baixa — abrir FO-012-020':'Descreva a restrição de uso'});
+  h+='<div class="f"><label>Fotos da saída <i style="color:var(--vermelho);font-style:normal">*</i></label></div><p class="hint">Mostre como o equipamento está saindo: geral, plaqueta e pontos reparados.</p>'+photosBlock('draft',d.fotos,'fotos')+'</div>';
+  var p=itemPend(r,d);
+  if(p.length) h+='<p class="muted">Pendente: '+esc(p.join(', '))+'.</p>';
+  var idx=S.sheet.i;
+  return sheetWrap(idx===null?'Equipamento sem entrada':'Item '+(idx+1),h,(idx!==null?'<button class="btn red" data-a="delItem">Remover</button>':'')+'<button class="btn" data-a="saveItem">Salvar</button>');
+}
+function stepDadosTR(r){
+  var T=r.tipo==='T', h='<div class="box"><h3>'+(T?'Envio para manutenção em terceiro':'Retorno da manutenção em terceiro')+'</h3>';
+  h+='<div class="grid2">'+inp('rep',r,'numero','Nº do relatório',{ro:true})+inp('rep',r,'dataHora','Data e hora',{type:'datetime-local',req:true})+'</div>'+fotosHoraBox(r);
+  h+=inp('rep',r,'terceiro','Empresa terceira',{req:true,list:'dl-terc',ph:'Ex.: Casa do Motor Ferramentas'});
+  h+='<div class="grid2">'+inp('rep',r,'almox',T?'Quem retirou pelo terceiro':'Quem entregou pelo terceiro',{req:true})+inp('rep',r,'matricula','Documento (RG/CPF) de quem '+(T?'retirou':'entregou'))+'</div>';
+  h+='<div class="grid2">'+inp('rep',r,'docRemessa',T?'NF de remessa / documento':'NF de retorno / documento')+(T?inp('rep',r,'prevRetorno','Previsão de retorno',{type:'date'}):'<div></div>')+'</div>';
+  h+='<div class="grid2">'+inp('rep',r,'conferente','Responsável do PIM',{req:true})+inp('rep',r,'matConf','Matrícula do responsável',{req:true,mode:'numeric'})+'</div>';
+  h+=txt('rep',r,'obs','Observações gerais');
+  var ts={}; vals(DB.reports).forEach(function(x){ if(x.terceiro) ts[x.terceiro]=1; }); vals(DB.equip).forEach(function(x){ if(x.terceiro) ts[x.terceiro]=1; });
+  h+='<datalist id="dl-terc">'+Object.keys(ts).map(function(x){ return '<option value="'+esc(x)+'">'; }).join('')+'</datalist></div>';
+  h+='<button class="btn red sm" data-a="delRep">'+(S.confirmDel===r.id?'Toque de novo para excluir este relatório':'Excluir relatório em andamento')+'</button>';
+  return h;
+}
+function cabEquip(d){ return '<div class="box"><h3>'+esc(d.descricao)+'</h3><p class="muted" style="margin:0">'+esc([d.marca,d.modelo].filter(Boolean).join(' '))+' · Pat. '+esc(d.semPat?'sem nº':(d.patrimonio||'sem nº'))+' · '+(d.qtd||1)+' '+esc(d.un||'UN')+(d.entradaNum?'<br>Entrada '+esc(d.entradaNum)+' em '+fmtD(d.entradaData)+' · condição na entrada: '+esc(d.condEntrada||'—'):'')+(d.terceiroNum?'<br>Enviado no '+esc(d.terceiroNum)+' em '+fmtD(d.terceiroData):'')+'</p></div>'; }
+function sheetItemT(){
+  var d=S.draft, r=rep(), h=cabEquip(d);
+  h+='<div class="box"><h3>Envio ao terceiro</h3>'+txt('draft',d,'servSolic','Serviço solicitado ao terceiro',{req:true,ph:'Ex.: rebobinar motor, trocar rolamentos e testar em carga'})+inp('draft',d,'acessorios','Acessórios enviados junto')+inp('draft',d,'os','Nº da OS no SGMAN (se já tiver)',{mode:'numeric'})+txt('draft',d,'obs','Observação')+'</div>';
+  h+='<div class="box"><div class="f"><label>Fotos do envio <i style="color:var(--vermelho);font-style:normal">*</i></label></div><p class="hint">Como o equipamento sai do PIM: geral, plaqueta e o defeito.</p>'+photosBlock('draft',d.fotos,'fotos')+'</div>';
+  var p=itemPend(r,d); if(p.length) h+='<p class="muted">Pendente: '+esc(p.join(', '))+'.</p>';
+  return sheetWrap('Item '+(S.sheet.i+1),h,'<button class="btn red" data-a="delItem">Remover</button><button class="btn" data-a="saveItem">Salvar</button>');
+}
+function sheetItemR(){
+  var d=S.draft, r=rep(), h=cabEquip(d);
+  if(d.servSolic) h+='<p class="muted" style="margin-top:0">Serviço solicitado: '+esc(d.servSolic)+'</p>';
+  h+='<div class="box"><h3>Retorno do terceiro</h3>'+txt('draft',d,'servico','Serviço executado pelo terceiro',{req:true,ph:'Conforme laudo / nota do terceiro'})+inp('draft',d,'acessorios','Acessórios devolvidos')+
+    seg('draft',d,'situacao','Situação no retorno',SIT_R,{req:true,tone:['','warn','bad']});
+  if(d.situacao&&d.situacao!==SIT_R[0]) h+=txt('draft',d,'obs','Observação',{req:true,ph:d.situacao===SIT_R[2]?'Motivo informado pelo terceiro':'Descreva a restrição'});
+  h+='</div><div class="box"><div class="f"><label>Fotos do retorno <i style="color:var(--vermelho);font-style:normal">*</i></label></div><p class="hint">Como o equipamento volta do terceiro: geral, plaqueta e pontos reparados.</p>'+photosBlock('draft',d.fotos,'fotos')+'</div>';
+  var p=itemPend(r,d); if(p.length) h+='<p class="muted">Pendente: '+esc(p.join(', '))+'.</p>';
+  return sheetWrap('Item '+(S.sheet.i+1),h,'<button class="btn red" data-a="delItem">Remover</button><button class="btn" data-a="saveItem">Salvar</button>');
+}
+/* tela logo depois de finalizar: só some quando tudo chegou ao sistema (ou o usuário entende que ficou na fila) */
+function sheetEnvio(){
+  var id=S.sheet.id, r=DB.reports[id], pr=Sync.prog&&Sync.prog.rid===id?Sync.prog:null;
+  var tot=r?fotosDoRel(r).length:0, ok=r?fotosDoRel(r).filter(function(f){ return f.p.drv&&f.p.drv!=='erro'; }).length:0, perd=r?r.fotosPerdidas||0:0;
+  var fim=r&&r.sync==='ok', job=fila().jobs.filter(function(j){ return j.k==='rep'&&j.id===id; })[0];
+  var h='<div class="envio">';
+  if(fim){
+    h+='<div class="env-ok">✓</div><p class="env-t">'+esc(r.numero)+' está no sistema</p><p class="muted">Relatório e '+plural(ok,'foto','fotos')+' salvos no Drive. Já aparece no painel.'+(perd?'<br><b style="color:var(--vermelho)">'+plural(perd,'foto não pôde ser enviada','fotos não puderam ser enviadas')+' (o painel foi avisado).</b>':'')+'</p>';
+  } else {
+    var pct=tot?Math.round(100*ok/tot):0;
+    h+='<p class="env-t">Enviando '+esc(r?r.numero:'')+' ao sistema…</p>'+
+      '<ul class="env-l"><li class="'+(r&&r.syncRel?'ok':'')+'">'+(r&&r.syncRel?'✓':'…')+' Dados do relatório</li><li class="'+(ok>=tot&&tot?'ok':'')+'">'+(ok>=tot&&tot?'✓':'…')+' Fotos e assinaturas: <b>'+ok+' de '+tot+'</b></li></ul>'+
+      '<div class="env-bar"><i style="width:'+pct+'%"></i></div>';
+    if(job&&(job.erro||navigator.onLine===false)) h+='<div class="env-av"><b>Sem conexão com o sistema agora.</b> O relatório está guardado neste aparelho e o app tenta de novo sozinho. <b>Abra o app de novo quando tiver sinal</b> até aparecer “Sistema em dia”.<br><small>'+esc(job.erro||'Aparelho sem internet')+'</small></div>';
+    else h+='<p class="env-av2">Não feche o app nem troque de tela até terminar.</p>';
+    if(Store.mode==='mem'||Store.cheio) h+='<div class="env-av"><b>Atenção:</b> este aparelho não está conseguindo guardar os dados. Se fechar o app antes de terminar, <b>as fotos que faltam se perdem</b>.</div>';
+  }
+  h+='</div>';
+  return sheetWrap(fim?'Enviado':'Envio ao sistema',h,fim?'<button class="btn" data-a="envioOk">Pronto</button>':(job&&job.erro?'<button class="btn sec" data-a="syncNow">Tentar agora</button><button class="btn" data-a="envioOk">Entendi, fica na fila</button>':'<button class="btn sec" data-a="envioOk">Continuar enviando em segundo plano</button>'));
+}
+function progEnvio(){
+  if(S.sheet&&S.sheet.type==='envio') renderSheet();
+  syncBadge();
+  var el=document.getElementById('pendbox'); if(el) el.outerHTML=pendBoxHtml();
+}
+/* aviso na tela inicial: relatórios deste aparelho que ainda não chegaram inteiros ao sistema */
+function pendBoxHtml(){
+  if(!temServidor()) return window.PIM_APP_INSTALADO?'<div id="pendbox" class="pendbox"><b>Falta ligar este app ao sistema do PIM</b><p>Sem o endereço, os relatórios ficam só neste aparelho. Toque em <b>Ajustes</b> e cole o endereço do sistema (termina em /exec). Precisa fazer uma vez só.</p></div>':'<div id="pendbox"></div>';
+  var l=pendEnvio(); if(!l.length) return '<div id="pendbox"></div>';
+  return '<div id="pendbox" class="pendbox"><b>'+plural(l.length,'relatório ainda não chegou inteiro','relatórios ainda não chegaram inteiros')+' ao sistema</b>'+
+    '<ul>'+l.map(function(x){ return '<li><b>'+esc(x.num||'—')+'</b> · '+(x.perdido?'<span style="color:var(--vermelho)">perdido no aparelho (o painel foi avisado)</span>':(x.rel?'dados ✓':'dados …')+' · fotos '+x.ok+'/'+x.tot)+(x.erro?' · <i>'+esc(x.erro)+'</i>':'')+'</li>'; }).join('')+'</ul>'+
+    '<p>Deixe o app aberto com internet até sumir este aviso. '+(Store.mode==='mem'||Store.cheio?'<b>Este aparelho não está guardando os dados: não feche o app antes de terminar.</b>':'Se fechar, as fotos ficam guardadas aqui e vão quando abrir de novo.')+'</p><button class="btn sm" data-a="syncNow">Enviar agora</button></div>';
+}
+function sheetPick(){
+  var r=rep(), inRep={}; r.itens.forEach(function(i){ if(i.eqId) inRep[i.eqId]=1; });
+  var l=eqActive().filter(function(e){ return elegivel(r.tipo,e); }).sort(function(a,b){ return ORD.indexOf(b.status)-ORD.indexOf(a.status); });
+  var sel=S.sheet.sel||{};
+  var h='';
+  if(!l.length) h='<div class="empty">'+({S:'Nenhum equipamento no pátio.',T:'Nenhum equipamento aguardando ou em manutenção para enviar.',R:'Nenhum equipamento no terceiro.'})[r.tipo]+'</div>';
+  l.forEach(function(e){
+    var other=openEmAlgum(e.id), dis=inRep[e.id]||(other&&other.id!==r.id);
+    var note=inRep[e.id]?'já está neste relatório':(other&&other.id!==r.id?'em outro relatório aberto ('+other.numero+')':(r.tipo==='S'&&e.status!=='liberado'?'atenção: '+ST[e.status].curto.toLowerCase():r.tipo==='R'?(e.terceiro||'')+' · enviado '+fmtD(e.terceiroData):''));
+    h+='<label class="pickrow'+(dis?' dis':'')+'"><input type="checkbox" data-a="pickT" data-id="'+e.id+'"'+(sel[e.id]||inRep[e.id]?' checked':'')+(dis?' disabled':'')+'><div class="thumb" style="'+(e.thumb?'background-image:url('+e.thumb+')':'')+'"></div><div class="cbody"><div class="ct">'+esc(e.descricao)+'</div><div class="cs">Pat. '+esc(e.patrimonio||'sem nº')+(e.os?' · OS '+esc(e.os):'')+'</div><div class="cm"><span class="pill p-'+e.status+'">'+ST[e.status].curto+'</span>'+(note?'<span class="muted">'+esc(note)+'</span>':'')+'</div></div></label>';
+  });
+  var n=Object.keys(sel).filter(function(k){ return sel[k]; }).length;
+  return sheetWrap('Selecionar equipamentos',h,'<button class="btn" data-a="pickOk"'+(n?'':' disabled')+'>Adicionar '+n+'</button>');
+}
+function sheetEq(){
+  var e=DB.equip[S.sheet.id]; if(!e) return '';
+  var d=S.draft, h='';
+  h+='<div class="box" style="display:flex;gap:12px;align-items:center"><div class="thumb" style="width:72px;height:72px;flex-basis:72px;'+(e.thumb?'background-image:url('+e.thumb+')':'')+'"></div><div class="cbody"><div class="ct">'+esc(e.descricao)+'</div><div class="cs">'+esc([e.marca,e.modelo].filter(Boolean).join(' '))+' · Pat. '+esc(e.patrimonio||'sem nº')+'</div><div class="cm"><span class="pill p-'+e.status+'">'+ST[e.status].lbl+'</span><span class="muted">'+daysBetween(e.entradaData,e.saidaData)+' dias</span></div></div></div>';
+  if(e.defeito||e.avaria) h+='<p class="muted" style="margin-top:0">'+(e.defeito?'Defeito informado: '+esc(e.defeito)+'. ':'')+(e.avaria?'Avaria na entrada: '+esc(e.avaria)+'.':'')+'</p>';
+  if(e.status==='aguardando'){
+    h+='<div class="box"><h3>Para onde vai a manutenção?</h3>'+seg('draft',d,'destino','Destino',DESTINOS,{req:true})+(d.destino?'':'<p class="hint" style="margin:0">Escolha antes de seguir: interna (no PIM) ou em terceiro (exige relatório de envio e de retorno, com assinatura).</p>')+'</div>';
+  }
+  if(e.status==='aguardando'&&d.destino===DESTINOS[1]){
+    h+='<div class="box"><h3>Manutenção em terceiro</h3><p class="muted" style="margin:0">O equipamento sai do PIM com um <b>relatório fotográfico de envio</b> (assinado por quem retira) e volta com o <b>relatório de retorno</b> (assinado por quem entrega). Depois segue a saída normal para o almoxarifado.</p></div>';
+  } else if(e.status==='aguardando'&&!d.destino){
+  } else if(e.status==='aguardando'){
+    h+='<div class="box"><h3>'+(d.semOS?'Iniciar a manutenção sem OS':'Abrir OS no SGMAN')+'</h3>'+(d.semOS?inp('draft',d,'osData','Início',{type:'datetime-local'}):'<div class="grid2">'+inp('draft',d,'os','Nº da OS',{req:true,mode:'numeric'})+inp('draft',d,'osData','Abertura',{type:'datetime-local'})+'</div>'+osInfoHtml(d,e.patrimonio))+inp('draft',d,'tecnico','Técnico responsável')+semOSBox(d)+'</div>';
+  } else if(e.status==='manutencao'){
+    h+='<div class="box"><h3>Liberar para coleta</h3>'+(d.semOS?'':inp('draft',d,'os','Nº da OS',{req:true,mode:'numeric'})+osInfoHtml(d,e.patrimonio))+semOSBox(d)+txt('draft',d,'servico','Serviço executado',{req:true})+(d.semOS?'':chk('draft',d,'custoLancado','Custo lançado no SGMAN'))+'<div class="grid2">'+inp('draft',d,'avisoData','Almoxarife avisado em',{type:'datetime-local',req:true})+inp('draft',d,'avisoPara','Avisado (nome)')+'</div></div>';
+  } else if(e.status==='terceiro'){
+    var atr=e.prevRetorno&&toDate(e.prevRetorno)<new Date(new Date().toDateString());
+    h+='<div class="box"><h3>No terceiro · '+esc(e.terceiro||'')+'</h3><p class="muted" style="margin:0">Envio '+esc(e.terceiroNum||'')+' em '+fmtDT(e.terceiroData)+(e.prevRetorno?' · previsão de retorno <b'+(atr?' style="color:var(--vermelho)"':'')+'>'+fmtD(e.prevRetorno)+(atr?' (atrasado)':'')+'</b>':'')+(e.servSolic?'<br>Serviço solicitado: '+esc(e.servSolic):'')+'</p></div>';
+  } else if(e.status==='liberado'){
+    h+='<div class="box"><h3>Aguardando coleta</h3><p class="muted" style="margin:0">'+(e.retornoNum?'Voltou do terceiro ('+esc(e.terceiro||'')+') no '+esc(e.retornoNum)+' em '+fmtDT(e.retornoData)+' · '+esc(e.situacaoRetorno||'')+'<br>':'')+osTxt(e)+' · '+esc(e.servico)+'<br>Almoxarife avisado em '+fmtDT(e.avisoData)+(e.avisoPara?' ('+esc(e.avisoPara)+')':'')+'.</p></div>';
+  } else {
+    h+='<div class="box"><h3>Devolvido</h3><p class="muted" style="margin:0">Saída '+esc(e.saidaNum)+' em '+fmtDT(e.saidaData)+' · '+esc(e.situacaoSaida||'')+'<br>'+osTxt(e)+' · '+esc(e.servico||'')+'</p></div>';
+  }
+  h+='<div class="box"><h3>Histórico</h3><ul class="tl">'+(e.hist||[]).map(function(x){ return '<li><b>'+esc(ST[x.s]?ST[x.s].curto:x.s)+'</b><span>'+fmtDT(x.t)+' · '+esc(x.txt)+'</span></li>'; }).join('')+'</ul>';
+  var prev=history(e.patrimonio,e.id);
+  if(prev.length) h+='<p class="muted" style="margin:8px 0 0">Outras passagens deste patrimônio: '+prev.map(function(p){ return esc(p.entradaNum)+' ('+fmtD(p.entradaData)+')'; }).join(', ')+'.</p>';
+  h+='</div><div class="rowbtns">';
+  if(e.entradaId&&DB.reports[e.entradaId]) h+='<button class="btn sec sm" data-a="openRep" data-id="'+e.entradaId+'">Ver entrada '+esc(e.entradaNum)+'</button>';
+  if(e.terceiroId&&DB.reports[e.terceiroId]) h+='<button class="btn sec sm" data-a="openRep" data-id="'+e.terceiroId+'">Ver envio '+esc(e.terceiroNum)+'</button>';
+  if(e.retornoId&&DB.reports[e.retornoId]) h+='<button class="btn sec sm" data-a="openRep" data-id="'+e.retornoId+'">Ver retorno '+esc(e.retornoNum)+'</button>';
+  if(e.saidaId&&DB.reports[e.saidaId]) h+='<button class="btn sec sm" data-a="openRep" data-id="'+e.saidaId+'">Ver saída '+esc(e.saidaNum)+'</button>';
+  if(e.status==='manutencao') h+='<button class="btn sec sm" data-a="eqTerc">Enviar para terceiro</button>';
+  if((e.status==='manutencao'||e.status==='liberado')&&!e.retornoId) h+='<button class="btn sec sm" data-a="eqBack">Voltar etapa</button>';
+  h+='</div>';
+  var foot='';
+  if(e.status==='aguardando'&&d.destino===DESTINOS[1]) foot='<button class="btn org" data-a="eqTerc">Criar relatório de envio ao terceiro</button>';
+  else if(e.status==='aguardando'&&d.destino) foot='<button class="btn org" data-a="eqGo">'+(d.semOS?'Iniciar manutenção sem OS':'Registrar OS · iniciar manutenção')+'</button>';
+  else if(e.status==='terceiro') foot='<button class="btn org" data-a="eqRet">Registrar retorno do terceiro</button>';
+  else if(e.status==='manutencao') foot='<button class="btn" data-a="eqGo">Liberar e avisar almoxarifado</button>';
+  else if(e.status==='liberado') foot='<button class="btn sec" data-a="copyAviso1">Copiar aviso</button><button class="btn org" data-a="eqSaida">Criar saída</button>';
+  return sheetWrap('Equipamento no PIM',h,foot);
+}
+function sheetSign(){
+  var r=rep(), k=S.sheet.k, nome=S.sheet.nome;
+  var h='<div class="f"><label for="sigNome">Nome de quem assina</label><input id="sigNome" type="text" autocapitalize="words" value="'+esc(nome)+'"></div><canvas id="sigpad"></canvas><p class="hint" style="margin-top:8px">Assine com o dedo dentro do quadro.</p>';
+  return sheetWrap('Assinatura — '+(k==='assAlmox'?rotAssA(r.tipo):rotAssC(r.tipo)),h,'<button class="btn sec" data-a="sigClear">Limpar</button><button class="btn" data-a="sigOk">Confirmar assinatura</button>');
+}
+function sheetConfirmPrint(){
+  var r=rep();
+  return sheetWrap('O PDF foi salvo?','<p>Confirme somente depois de salvar o arquivo <b>'+esc(fileName(r))+'.pdf</b>. Ao confirmar, o relatório é finalizado'+({E:' e os equipamentos liberados entram no painel como <b>Aguardando manutenção</b>.',S:' e os equipamentos saem do painel como <b>Devolvidos</b>.',T:' e os equipamentos passam a <b>Em manutenção no terceiro</b>.',R:' e os equipamentos voltam ao pátio como <b>Liberados · aguardando coleta</b> (falta só a saída para o almoxarifado).'})[r.tipo]+'</p><p class="muted">Se cancelou a impressão, toque em “Ainda não” — o relatório continua aberto.</p>','<button class="btn sec" data-a="close">Ainda não</button><button class="btn" data-a="finOk">Sim, PDF salvo</button>');
+}
+
+function renderSheet(){
+  var el=$('#sheet');
+  if(!S.sheet){ el.hidden=true; el.innerHTML=''; document.body.style.overflow=''; return; }
+  var sb=el.querySelector('.sh-b'), top=sb?sb.scrollTop:0;
+  var t=S.sheet.type, h='';
+  if(t==='envio') h=sheetEnvio(); else if(t==='itemE') h=sheetItemE(); else if(t==='itemS') h=sheetItemS(); else if(t==='itemT') h=sheetItemT(); else if(t==='itemR') h=sheetItemR(); else if(t==='pick') h=sheetPick();
+  else if(t==='eq') h=sheetEq(); else if(t==='sign') h=sheetSign(); else if(t==='confirmPrint') h=sheetConfirmPrint();
+  el.innerHTML=h; el.hidden=false; document.body.style.overflow='hidden';
+  var nb=el.querySelector('.sh-b'); if(nb && S.sheet._keep) nb.scrollTop=top;
+  S.sheet._keep=false;
+  if(t==='sign') initPad();
+}
+function render(){
+  var y=window.scrollY;
+  $('#app').innerHTML=S.view==='home'?viewHome():viewReport();
+  if(render._keep) window.scrollTo(0,y); render._keep=false;
+  renderSheet();
+}
+function rerender(){ if(S.sheet){ S.sheet._keep=true; renderSheet(); if(S.view==='rep'&&!S.sheet) render(); } else { render._keep=true; render(); } }
+
+/* ---------- assinatura ---------- */
+var sigPad=null;
+function initPad(){
+  var c=$('#sigpad'); if(!c) return;
+  var ratio=Math.max(window.devicePixelRatio||1,1), w=c.offsetWidth, hgt=c.offsetHeight;
+  c.width=w*ratio; c.height=hgt*ratio;
+  var ctx=c.getContext('2d'); ctx.scale(ratio,ratio); ctx.lineWidth=2.4; ctx.lineCap='round'; ctx.lineJoin='round'; ctx.strokeStyle='#0B1E45';
+  sigPad={c:c,ctx:ctx,drawn:false,down:false};
+  function pos(e){ var b=c.getBoundingClientRect(), p=e.touches?e.touches[0]:e; return {x:p.clientX-b.left,y:p.clientY-b.top}; }
+  function start(e){ e.preventDefault(); sigPad.down=true; var p=pos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(p.x+.1,p.y+.1); ctx.stroke(); sigPad.drawn=true; }
+  function move(e){ if(!sigPad.down) return; e.preventDefault(); var p=pos(e); ctx.lineTo(p.x,p.y); ctx.stroke(); }
+  function end(){ sigPad.down=false; }
+  if(window.PointerEvent){ c.addEventListener('pointerdown',start); c.addEventListener('pointermove',move); c.addEventListener('pointerup',end); c.addEventListener('pointerleave',end); c.addEventListener('pointercancel',end); }
+  else { c.addEventListener('touchstart',start,{passive:false}); c.addEventListener('touchmove',move,{passive:false}); c.addEventListener('touchend',end); c.addEventListener('mousedown',start); c.addEventListener('mousemove',move); c.addEventListener('mouseup',end); }
+}
+
+/* ---------- avisos para o almoxarife ---------- */
+function avisoTxt(list){
+  var c=cfg();
+  var t='Olá! Os equipamentos abaixo estão liberados no '+(c.local||'Pátio de Manutenção PIM')+' para coleta:\n';
+  list.forEach(function(e){ t+='• '+e.descricao+' '+[e.marca,e.modelo].filter(Boolean).join(' ')+' — Pat. '+(e.patrimonio||'sem nº')+(e.os?' (OS '+e.os+')':'')+'\n'; });
+  return t+'Ao vir buscar, faremos o relatório de saída com fotos e sua assinatura.';
+}
+function copyText(t){
+  function fb(){ var ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); var ok=false; try{ ok=document.execCommand('copy'); }catch(e){} document.body.removeChild(ta); toast(ok?'Aviso copiado. Cole no WhatsApp ou e-mail.':'Não foi possível copiar.'); }
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(function(){ toast('Aviso copiado. Cole no WhatsApp ou e-mail.'); },fb); } else fb();
+}
+
+/* ---------- backup ---------- */
+function exportBackup(){
+  var data={app:'parex-pim',versao:VERSAO,exportado:new Date().toISOString(),reports:DB.reports,equip:DB.equip,meta:DB.meta};
+  var blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='PIM_backup_'+isoDay()+'.json';
+  document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1500);
+  toast('Backup exportado.');
+}
+function importBackup(el){
+  var f=el.files&&el.files[0]; if(!f) return;
+  var fr=new FileReader();
+  fr.onload=function(){
+    try{
+      var d=JSON.parse(fr.result); if(d.app!=='parex-pim') throw new Error('arquivo não é um backup do app PIM');
+      var n=0;
+      ['reports','equip'].forEach(function(s){ Object.keys(d[s]||{}).forEach(function(k){ var cur=DB[s][k], inc=d[s][k]; if(!cur||(inc.upd||'')>=(cur.upd||'')){ persist(s,inc); n++; } }); });
+      if(d.meta&&d.meta.seq){ var seq=DB.meta.seq||{id:'seq'}; Object.keys(d.meta.seq).forEach(function(k){ if(k!=='id') seq[k]=Math.max(seq[k]||0,d.meta.seq[k]); }); persist('meta',seq); }
+      if(d.meta&&d.meta.settings&&!DB.meta.settings) persist('meta',d.meta.settings);
+      toast(plural(n,'registro importado','registros importados')+'.'); render();
+    }catch(e){ toast('Não foi possível importar: '+e.message+'.'); }
+    el.value='';
+  };
+  fr.readAsText(f);
+}
+
+/* ---------- ações ---------- */
+function act(a,ds,el){
+  var r=rep();
+  switch(a){
+  case 'home': S.view='home'; S.rid=null; S.sheet=null; S.confirmDel=null; render(); window.scrollTo(0,0); break;
+  case 'tab': S.tab=ds.v; render(); break;
+  case 'newE': newReport('E'); window.scrollTo(0,0); break;
+  case 'newS': newReport('S'); S.step=1; render(); window.scrollTo(0,0); break;
+  case 'newT': newReport('T'); S.step=0; render(); window.scrollTo(0,0); break;
+  case 'newR': newReport('R'); S.step=1; render(); window.scrollTo(0,0); break;
+  case 'eqTerc': var idT=S.sheet.id, abT=openEmAlgum(idT); S.sheet=null; if(abT){ S.view='rep'; S.rid=abT.id; S.step=1; render(); toast('Este equipamento já está no '+abT.numero+'.'); } else { newReport('T',[idT]); S.step=0; render(); } break;
+  case 'eqRet': var idR=S.sheet.id, abR=openEmAlgum(idR); S.sheet=null; if(abR){ S.view='rep'; S.rid=abR.id; S.step=1; render(); toast('Este equipamento já está no '+abR.numero+'.'); } else { newReport('R',[idR]); S.step=1; render(); } break;
+  case 'newSlib': newReport('S',eqActive().filter(function(e){ return e.status==='liberado' && !openInSaida(e.id); }).map(function(e){ return e.id; })); S.step=1; render(); break;
+  case 'open': case 'openRep': S.view='rep'; S.rid=ds.id; S.step=0; S.sheet=null; var rr=DB.reports[ds.id]; if(rr&&rr.status==='aberto'){ var p=validate(rr); S.step=p.length?(rr.itens.length?1:0):4; } render(); window.scrollTo(0,0); break;
+  case 'step': S.step=+ds.v; S.confirmDel=null; render(); window.scrollTo(0,0); break;
+  case 'showDone': S.showDone=true; render(); break;
+  case 'seg': var t=target(ds.s); if(!t) return; setP(t,ds.f,getP(t,ds.f)===ds.v&&ds.s==='draft'&&ds.f!=='situacao'&&ds.f!=='destino'?'':ds.v); afterSet(ds.s); rerender(); break;
+  case 'sgRefill': preencherSGMAN(S.draft,true); rerender(); toast('Dados do SGMAN preenchidos.'); break;
+  case 'phHora': S.phEdit=S.phEdit===ds.k?null:ds.k; rerender(); if(S.phEdit){ var ki=document.getElementById(fid(ds.k.split('|')[0],ds.k.split('|')[1]+'.'+ds.k.split('|')[2]+'.t')); if(ki) ki.focus(); } break;
+  case 'fhAbrir': S.fhOpen=!S.fhOpen; render(); break;
+  case 'fhAplicar': var nv=toDate((document.getElementById('fh_novo')||{}).value), lf=todasFotos(r).filter(function(p){ return toDate(p.t); });
+    if(!nv){ toast('Escolha a data e a hora.'); break; }
+    var m0=Math.min.apply(null,lf.map(function(p){ return toDate(p.t).getTime(); })), dl=nv.getTime()-m0;
+    lf.forEach(function(p){ p.t=dtLocal(new Date(toDate(p.t).getTime()+dl)); p.tFonte='ajustado'; });
+    S.fhOpen=false; saveRep(); render(); toast('Horário de '+plural(lf.length,'foto','fotos')+' ajustado.'); break;
+  case 'fhUsarRel': var lr=todasFotos(r).filter(function(p){ return toDate(p.t); }); if(!lr.length) break;
+    r.dataHora=dtLocal(new Date(Math.min.apply(null,lr.map(function(p){ return toDate(p.t).getTime(); })))); saveRep(); render(); toast('Data do relatório: '+fmtDT(r.dataHora)); break;
+  case 'delPhoto': var tt=target(ds.s), arr=getP(tt,ds.p); arr.splice(+ds.i,1); afterSet(ds.s); rerender(); break;
+  case 'addItem': S.draft=blankItemE(); S.sheet={type:'itemE',i:null}; renderSheet(); break;
+  case 'newNovo': newReport('S'); S.step=1; render(); window.scrollTo(0,0); S.draft=blankNovo(); S.sheet={type:'itemS',i:null}; renderSheet(); break;
+  case 'addNovo': S.draft=blankNovo(); S.sheet={type:'itemS',i:null}; renderSheet(); break;
+  case 'servNovo': var dn=S.draft, ls=dn.servNovo||(dn.servNovo=[]), ix=ls.indexOf(ds.v); if(ix>=0) ls.splice(ix,1); else ls.push(ds.v); renderSheet(); break;
+  case 'addManual': S.draft={id:uid('i'),eqId:null,descricao:'',marca:'',modelo:'',patrimonio:'',serie:'',semPat:false,qtd:1,un:'UN',os:'',servico:'',custoLancado:false,teste:'',situacao:'',acessorios:'',obs:'',fotos:[]}; S.sheet={type:'itemS',i:null}; renderSheet(); break;
+  case 'item': S.draft=clone(r.itens[+ds.i]); S.sheet={type:'item'+r.tipo,i:+ds.i}; renderSheet(); break;
+  case 'saveItem':
+    var d=S.draft; delete d._osInfo; d.qtd=parseFloat(String(d.qtd).replace(',','.'))||0;
+    if(d.novo){
+      // equipamento novo: o serviço é a preparação marcada; sem OS, fica justificado como "equipamento novo"
+      d.servico=(d.servNovo||[]).filter(function(x){ return x!=='Outro'; }).concat(d.servDet?[d.servDet]:[]).join(' · ');
+      if(!d.os){ d.semOS=true; d.semOSTipo=MOT_SEMOS[3]; d.semOSJust=d.semOSJust||''; } else d.semOS=false;
+      d.custoLancado=false;
+    }
+    if(S.sheet.i===null) r.itens.push(d); else r.itens[S.sheet.i]=d;
+    saveRep(true);
+    if(ds.v==='again'){ S.draft=blankItemE(); S.draft.un=d.un; S.sheet={type:'itemE',i:null}; render(); toast('Item salvo. Lance o próximo.'); }
+    else { S.sheet=null; S.draft=null; render(); toast(itemPend(r,d).length?'Item salvo com pendências.':'Item salvo.'); }
+    break;
+  case 'delItem':
+    if(!S.sheet._del){ S.sheet._del=true; el.textContent='Confirmar remoção'; return; }
+    r.itens.splice(S.sheet.i,1); saveRep(true); S.sheet=null; render(); break;
+  case 'pick': S.sheet={type:'pick',sel:{}}; renderSheet(); break;
+  case 'pickT': S.sheet.sel[ds.id]=el.checked; S.sheet._keep=true; renderSheet(); break;
+  case 'pickOk': Object.keys(S.sheet.sel).forEach(function(id){ if(S.sheet.sel[id]&&DB.equip[id]&&!r.itens.some(function(i){ return i.eqId===id; })) r.itens.push(itemPara(r.tipo,DB.equip[id])); }); if(r.tipo==='R'&&!r.terceiro&&r.itens.length){ var eR=DB.equip[r.itens[0].eqId]; if(eR) r.terceiro=eR.terceiro||''; } saveRep(true); S.sheet=null; render(); break;
+  case 'sign': S.sheet={type:'sign',k:ds.k,nome:nome((r[ds.k]&&r[ds.k].nome)||(ds.k==='assAlmox'?r.almox:r.conferente))}; renderSheet(); break;
+  case 'sigClear': if(sigPad){ sigPad.ctx.clearRect(0,0,sigPad.c.width,sigPad.c.height); sigPad.drawn=false; } break;
+  case 'sigOk':
+    var nm=nome($('#sigNome').value);
+    if(!sigPad||!sigPad.drawn){ toast('Assine no quadro antes de confirmar.'); return; }
+    if(!nm){ toast('Informe o nome de quem assina.'); return; }
+    r[S.sheet.k]={img:sigPad.c.toDataURL('image/png'),nome:nm,t:new Date().toISOString()};
+    if(S.sheet.k==='assAlmox'&&!r.almox) r.almox=nm; if(S.sheet.k==='assConf'&&!r.conferente) r.conferente=nm;
+    saveRep(true); S.sheet=null; render(); break;
+  case 'print': doPrint(); break;
+  case 'finOk': document.body.classList.remove('printing'); finalize(r); S.sheet=null; S.view='home'; S.tab='painel'; S.rid=null; render(); window.scrollTo(0,0);
+    if(temServidor()){ Sync.prog={rid:r.id,num:r.numero,total:fotosDoRel(r).length,feitas:0,rel:false}; S.sheet={type:'envio',id:r.id}; renderSheet(); } else { S.sheet=null; toast(r.numero+' finalizado.'); }
+    break;
+  case 'envioOk': S.sheet=null; renderSheet(); render(); break;
+  case 'close': S.sheet=null; S.draft=null; document.body.classList.remove('printing'); renderSheet(); break;
+  case 'delRep':
+    if(S.confirmDel!==r.id){ S.confirmDel=r.id; render(); return; }
+    remove('reports',r.id); S.confirmDel=null; S.view='home'; S.tab='rel'; S.rid=null; render(); toast('Relatório excluído.'); break;
+  case 'eq': var e=DB.equip[ds.id]; S.draft={os:e.os||'',osData:e.osData||nowLocal(),tecnico:e.tecnico||'',servico:e.servico||'',custoLancado:!!e.custoLancado,avisoData:e.avisoData||nowLocal(),avisoPara:e.avisoPara||'',semOS:!!e.semOS,semOSTipo:e.semOSTipo||'',semOSJust:e.semOSJust||'',destino:e.destino==='terceiro'?DESTINOS[1]:e.destino==='interna'?DESTINOS[0]:''}; S.sheet={type:'eq',id:ds.id}; renderSheet(); break;
+  case 'eqGo':
+    var q=DB.equip[S.sheet.id], dd=S.draft;
+    if(q.status==='aguardando'){
+      if(!dd.os&&!dd.semOS){ toast('Informe o nº da OS aberta no SGMAN (ou marque “Sem OS” e justifique).'); return; }
+      if(dd.semOS&&!semOSOk(dd)){ toast('Escolha o motivo de seguir sem OS'+(dd.semOSTipo===MOT_SEMOS[MOT_SEMOS.length-1]?' e escreva a justificativa':'')+'.'); return; }
+      aplicaSemOS(q,dd); q.os=dd.semOS?'':dd.os; q.osData=dd.osData; q.tecnico=dd.tecnico; q.status='manutencao'; q.destino='interna';
+      q.hist.push({t:dd.osData||nowLocal(),s:'manutencao',txt:(dd.semOS?'Manutenção iniciada sem OS no SGMAN · '+semOSTexto(dd):'OS '+dd.os+' aberta no SGMAN')+(dd.tecnico?' · técnico '+dd.tecnico:'')});
+    } else {
+      if((!dd.os&&!dd.semOS)||!dd.servico){ toast('Informe a OS (ou marque “Sem OS” e justifique) e o serviço executado.'); return; }
+      if(dd.semOS&&!semOSOk(dd)){ toast('Escolha o motivo de seguir sem OS'+(dd.semOSTipo===MOT_SEMOS[MOT_SEMOS.length-1]?' e escreva a justificativa':'')+'.'); return; }
+      if(!dd.custoLancado&&!dd.semOS){ toast('Confirme que o custo foi lançado no SGMAN.'); return; }
+      if(!dd.avisoData){ toast('Informe quando o almoxarife foi avisado.'); return; }
+      aplicaSemOS(q,dd); q.os=dd.semOS?'':dd.os; q.servico=dd.servico; q.custoLancado=!dd.semOS; q.avisoData=dd.avisoData; q.avisoPara=dd.avisoPara; q.status='liberado'; q.liberadoData=dd.avisoData;
+      q.hist.push({t:dd.avisoData,s:'liberado',txt:'Liberado · '+(dd.semOS?'sem OS no SGMAN ('+semOSTexto(dd)+')':'custo lançado no SGMAN')+' · almoxarife avisado'+(dd.avisoPara?' ('+dd.avisoPara+')':'')});
+    }
+    q.upd=new Date().toISOString(); persist('equip',q); enfileirar('eq',q.id); S.sheet=null; render(); toast(ST[q.status].lbl+'.'); break;
+  case 'eqBack':
+    var b=DB.equip[S.sheet.id];
+    if(!S.sheet._back){ S.sheet._back=true; el.textContent='Confirmar: voltar etapa'; return; }
+    b.status=b.status==='liberado'?'manutencao':'aguardando'; b.hist.push({t:nowLocal(),s:b.status,txt:'Etapa desfeita manualmente'}); b.upd=new Date().toISOString(); persist('equip',b); enfileirar('eq',b.id); S.sheet=null; render(); break;
+  case 'eqSaida': var id=S.sheet.id, os=openEmAlgum(id); S.sheet=null; if(os){ S.view='rep'; S.rid=os.id; S.step=1; render(); toast('Este equipamento já está na saída '+os.numero+'.'); } else { newReport('S',[id]); S.step=1; render(); } break;
+  case 'copyAviso': copyText(avisoTxt(eqActive().filter(function(e){ return e.status==='liberado'; }))); break;
+  case 'copyAviso1': copyText(avisoTxt([DB.equip[S.sheet.id]])); break;
+  case 'export': exportBackup(); break;
+  case 'syncNow': fila().jobs.forEach(function(j){ j.ate=0; }); processarFila(); break;
+  case 'pull': puxarEstado(false); processarFila(); break;
+  case 'consOS': consultarOSDraft(); break;
+  case 'testeSrv': if(!temServidor()){ toast('Informe o endereço do sistema.'); return; } srv('pingSistema',null).then(function(x){ toast('Conectado: '+x.versao+'.'); },function(e){ toast(e.message); }); break;
+  }
+}
+
+/* ---------- eventos ---------- */
+function setVal(el){
+  var t=target(el.getAttribute('data-s')); if(!t) return;
+  var v=el.type==='checkbox'?el.checked:el.value, f=el.getAttribute('data-f'), last=f.split('.').pop();
+  if(typeof v==='string'){
+    if(UPF[last]) v=v.toLocaleUpperCase('pt-BR');
+    else if(NMF[last]) v=nome(v)+(/\s$/.test(v)?' ':'');
+    else if(CPF[last]) v=v.charAt(0).toLocaleUpperCase('pt-BR')+v.slice(1);
+  }
+  setP(t,f,v); afterSet(el.getAttribute('data-s'));
+  return v;
+}
+document.addEventListener('input',function(e){
+  var el=e.target;
+  if(el.id==='busca'){ S.filter=el.value; clearTimeout(act._t); act._t=setTimeout(function(){ var pos=el.selectionStart; render._keep=true; render(); var b=$('#busca'); if(b){ b.focus(); try{ b.setSelectionRange(pos,pos); }catch(x){} } },250); return; }
+  if(el.getAttribute&&el.getAttribute('data-f')&&el.type!=='checkbox'&&el.tagName!=='SELECT') setVal(el);
+});
+document.addEventListener('change',function(e){
+  var el=e.target;
+  if(el.getAttribute('data-photo')){ addPhotos(el); return; }
+  if(el.id==='impFile'){ importBackup(el); return; }
+  if(el.getAttribute('data-a')==='pickT'){ act('pickT',el.dataset,el); return; }
+  if(el.getAttribute('data-f')==='os'&&el.getAttribute('data-s')==='draft'){ setVal(el); if(S.draft){ S.draft._osInfo=null; } consultarOSDraft(); return; }
+  if(el.getAttribute('data-f')==='patrimonio'&&el.getAttribute('data-s')==='draft'&&S.draft){ setVal(el); preencherSGMAN(S.draft); if(S._toque){ S._rrPend=true; return; } rerender(); return; }
+  if(el.getAttribute('data-f')&&el.getAttribute('data-rr')&&S._toque){ setVal(el); S._rrPend=true; return; }
+  if(el.getAttribute('data-f')){ var v=setVal(el); if(typeof v==='string'&&el.tagName!=='SELECT'&&el.type!=='datetime-local'){ var nv=normField(el.getAttribute('data-f').split('.').pop(),v); if(nv!==v){ setP(target(el.getAttribute('data-s')),el.getAttribute('data-f'),nv); afterSet(el.getAttribute('data-s')); } if(el.value!==nv) el.value=nv; } if(el.getAttribute('data-rr')) rerender(); }
+});
+document.addEventListener('pointerdown',function(e){
+  var el=e.target.closest?e.target.closest('[data-a]'):null;
+  S._toque=!!(el&&el.tagName!=='INPUT');
+},true);
+document.addEventListener('click',function(e){
+  var el=e.target.closest?e.target.closest('[data-a]'):null;
+  var pend=S._rrPend; S._toque=false; S._rrPend=false;
+  if(!el||el.tagName==='INPUT'){ if(pend) rerender(); return; }
+  e.preventDefault(); act(el.getAttribute('data-a'),el.dataset,el);
+  if(pend) rerender();
+});
+$('#sheet').addEventListener('click',function(e){ if(e.target.id==='sheet' && S.sheet && S.sheet.type!=='sign' && S.sheet.type!=='confirmPrint'){ S.sheet=null; renderSheet(); } });
+
+/* ---------- boot: interface primeiro, armazenamento depois ---------- */
+render();
+storeInit(function(){
+  try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+  render();
+  if(temServidor()){ fila().jobs.forEach(function(j){ j.ate=0; }); puxarEstado(true); processarFila(); }   // abriu o app: tenta mandar o que ficou
+});
+setInterval(function(){ if(!document.hidden&&temServidor()){ processarFila(); if(!Sync.rodando&&!fila().jobs.length&&S.view==='home'&&!S.sheet) puxarEstado(true); } },120000);
+window.addEventListener('online',function(){ fila().jobs.forEach(function(j){ j.ate=0; }); Sync.erro=''; processarFila(); if(temServidor()) setTimeout(function(){ puxarEstado(true); },3000); });   // internet voltou: manda já, sem esperar o intervalo das tentativas
+})();
+</script>
+<script>
+/* app instalado: guarda no aparelho para abrir sem internet; versão nova é trocada sozinha na próxima abertura */
+window.PIM_APP_INSTALADO='1.0.0';
+if('serviceWorker' in navigator){ window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
+</script>
+</body>
+</html>
