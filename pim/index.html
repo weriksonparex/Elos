@@ -1753,7 +1753,7 @@ window.addEventListener('online',function(){ fila().jobs.forEach(function(j){ j.
 </script>
 <script>
 /* app instalado: guarda no aparelho para abrir sem internet; versão nova é trocada sozinha na próxima abertura */
-window.PIM_APP_INSTALADO='1.0.5';
+window.PIM_APP_INSTALADO='1.0.6';
 if('serviceWorker' in navigator){ window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
 </script>
 <script>
@@ -1781,7 +1781,7 @@ if('serviceWorker' in navigator){ window.addEventListener('load',function(){ nav
     if(ev) return;
     if(dentroDeApp) mostra('<b>Para instalar, abra no '+(ios?'Safari':'Chrome')+'</b><br>Este endereço abriu dentro de outro aplicativo, que não deixa instalar. Copie o endereço e cole no '+(ios?'Safari':'Chrome')+'.<button '+BT+' data-cop>Copiar endereço</button>');
     else if(ios) mostra('<b>Instalar no iPhone</b><br>Toque em <b>Compartilhar</b> (o quadrado com a seta para cima, embaixo da tela) e depois em <b>Adicionar à Tela de Início</b>.');
-    else if(and) mostra('<b>Instalar o app</b><br>Toque nos <b>⋮</b> (três pontinhos, no canto de cima) e em <b>Instalar aplicativo</b> ou <b>Adicionar à tela inicial</b>.');
+    else if(and) mostra('<b>Instalar o app</b><br>Toque nos <b>⋮</b> (três pontinhos, no canto de cima) e em <b>Instalar aplicativo</b> ou <b>Adicionar à tela inicial</b>.<br>Se no menu aparecer <b>Abrir no Chrome</b>, toque nele primeiro: o link abriu dentro de outro aplicativo.');
   },3500); });
 })();
 </script>
