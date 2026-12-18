@@ -1753,8 +1753,37 @@ window.addEventListener('online',function(){ fila().jobs.forEach(function(j){ j.
 </script>
 <script>
 /* app instalado: guarda no aparelho para abrir sem internet; versão nova é trocada sozinha na próxima abertura */
-window.PIM_APP_INSTALADO='1.0.4';
+window.PIM_APP_INSTALADO='1.0.5';
 if('serviceWorker' in navigator){ window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
+</script>
+<script>
+/* cartão "Instalar": botão direto no Android/Chrome; passo a passo no iPhone; aviso quando abriu dentro de outro app (WhatsApp, Claude…) */
+(function(){
+  var ua=navigator.userAgent||'', ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), and=/Android/.test(ua);
+  var instalado=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
+  if(instalado) return;
+  try{ if(Date.now()-(+localStorage.getItem('pimInstFechado')||0)<3*86400000) return; }catch(e){}
+  var dentroDeApp=/; wv\)|FBAN|FBAV|Instagram|WhatsApp|Line\/|Claude/i.test(ua)||(ios&&(!/Safari/.test(ua)||/CriOS|FxiOS|EdgiOS|GSA\//.test(ua)));
+  var ev=null, box=null;
+  function mostra(html){
+    if(!box){ box=document.createElement('div'); box.id='pimInstalar';
+      box.style.cssText='position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:9999;background:#002D72;color:#fff;border-radius:14px;padding:12px 40px 12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.3);font:14px/1.4 system-ui,sans-serif';
+      document.body.appendChild(box); }
+    box.innerHTML='<button aria-label="Fechar" style="position:absolute;right:6px;top:6px;border:0;background:none;color:#fff;font-size:22px;line-height:1;padding:4px 8px" data-x>×</button>'+html;
+    box.querySelector('[data-x]').onclick=function(){ box.remove(); box=null; try{ localStorage.setItem('pimInstFechado',Date.now()); }catch(e){} };
+    var bi=box.querySelector('[data-inst]'); if(bi) bi.onclick=function(){ if(!ev) return; ev.prompt(); ev.userChoice.then(function(r){ if(r&&r.outcome==='accepted'&&box){ box.remove(); box=null; } ev=null; }); };
+    var bc=box.querySelector('[data-cop]'); if(bc) bc.onclick=function(){ var u=location.href.split('#')[0]; (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){ bc.textContent='Endereço copiado ✓'; },function(){ prompt('Copie o endereço:',u); }); };
+  }
+  var BT='style="margin-top:8px;border:0;border-radius:10px;background:#FF6600;color:#fff;font-weight:700;font-size:15px;padding:10px 14px;width:100%"';
+  window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); ev=e; mostra('<b>Instalar o Elos Relatórios PIM</b><br>Fica na tela inicial e abre sem internet.<button '+BT+' data-inst>📲 Instalar o app</button>'); });
+  window.addEventListener('appinstalled',function(){ if(box){ box.remove(); box=null; } });
+  window.addEventListener('load',function(){ setTimeout(function(){
+    if(ev) return;
+    if(dentroDeApp) mostra('<b>Para instalar, abra no '+(ios?'Safari':'Chrome')+'</b><br>Este endereço abriu dentro de outro aplicativo, que não deixa instalar. Copie o endereço e cole no '+(ios?'Safari':'Chrome')+'.<button '+BT+' data-cop>Copiar endereço</button>');
+    else if(ios) mostra('<b>Instalar no iPhone</b><br>Toque em <b>Compartilhar</b> (o quadrado com a seta para cima, embaixo da tela) e depois em <b>Adicionar à Tela de Início</b>.');
+    else if(and) mostra('<b>Instalar o app</b><br>Toque nos <b>⋮</b> (três pontinhos, no canto de cima) e em <b>Instalar aplicativo</b> ou <b>Adicionar à tela inicial</b>.');
+  },3500); });
+})();
 </script>
 </body>
 </html>
